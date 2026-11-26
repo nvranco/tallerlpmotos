@@ -40,7 +40,14 @@ Cada push a `main` despliega. Dos servicios del mismo repo:
 - **web**: antes de cada deploy corre `pnpm db:migrate`; arranca con `pnpm start`.
 - **recordatorios**: `pnpm cron:reminders`, todos los días a las 12:00 UTC (9 h en Argentina).
 
-Las variables están descritas en `.env.example`.
+Las variables están descritas en `.env.example`. Los secretos (`ADMIN_TOKEN`, `SESSION_SECRET`)
+se generan y cargan, y se muestra el link del equipo, con:
+
+```bash
+pnpm railway:secrets
+```
+
+`RESEND_API_KEY` se pega a mano en las variables del servicio **web**.
 
 Para que los mails lleguen a clientes reales hace falta un dominio verificado en Resend y
 poner ese remitente en `EMAIL_FROM`.

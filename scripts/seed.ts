@@ -1,6 +1,7 @@
 /**
  * Datos de demostración. Todas las personas, patentes y teléfonos son ficticios.
  * Se puede correr varias veces: no duplica. `--templates-only` carga solo las plantillas.
+ * `--deploy` (Railway): motos de demo solo si SEED_DEMO=1 y la base todavía no tiene motos.
  */
 import { randomBytes } from "node:crypto";
 import { count, eq } from "drizzle-orm";
@@ -64,9 +65,16 @@ async function seedDemo() {
   }
 }
 
+async function wantsDemo() {
+  if (process.argv.includes("--templates-only")) return false;
+  if (!process.argv.includes("--deploy")) return true;
+  const [row] = await db().select({ total: count() }).from(motorcycles);
+  return process.env.SEED_DEMO === "1" && !row?.total;
+}
+
 try {
   await seedTemplates();
-  if (!process.argv.includes("--templates-only")) await seedDemo();
+  if (await wantsDemo()) await seedDemo();
   console.log("Listo.");
 } catch (error) {
   console.error(error);

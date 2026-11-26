@@ -7,6 +7,7 @@ const base =
 const variants = {
   primary: "bg-accent text-white hover:bg-accent-hover",
   secondary: "bg-surface-2 text-fg hover:bg-white/15",
+  light: "bg-white text-black hover:bg-white/85",
   outline: "border border-line text-fg hover:bg-white/8",
   ghost: "text-muted hover:text-fg hover:bg-white/8",
   destructive: "text-accent-text hover:bg-accent/15",

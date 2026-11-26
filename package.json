@@ -65,6 +65,8 @@
     "cron:reminders": "tsx --tsconfig scripts/tsconfig.json scripts/send-reminders.ts",
     "email:dev": "email dev --dir src/emails --port 3001",
     "assets:logo": "tsx scripts/build-logo.ts",
-    "assets:brands": "tsx scripts/build-brand-icons.ts"
+    "assets:brands": "tsx scripts/build-brand-icons.ts",
+    "db:seed:deploy": "tsx --tsconfig scripts/tsconfig.json scripts/seed.ts --deploy",
+    "railway:secrets": "node scripts/railway-secrets.mjs"
   }
 }
