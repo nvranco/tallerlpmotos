@@ -5,19 +5,18 @@
  *   node scripts/railway-secrets.mjs          crea los que falten y muestra el link del equipo
  *   node scripts/railway-secrets.mjs --rotar  genera un link nuevo (cierra todas las sesiones)
  */
-import { execFileSync } from "node:child_process";
+import { execSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 
 const PROJECT = "8c5739b4-849d-46c6-b7d3-f82f884adfa3";
 const TARGET = ["--project", PROJECT, "--environment", "production", "--service", "web"];
 const rotate = process.argv.includes("--rotar");
 
+// Un solo string de comando: en Windows la CLI es un .cmd y todos los argumentos son fijos.
 const railway = (args, input) =>
-  execFileSync("railway", args, {
+  execSync(["railway", ...args].join(" "), {
     input,
     encoding: "utf8",
-    // En Windows la CLI es un .cmd. Los argumentos son constantes de este archivo.
-    shell: process.platform === "win32",
     stdio: ["pipe", "pipe", "inherit"],
   });
 
