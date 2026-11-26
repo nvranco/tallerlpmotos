@@ -1,0 +1,27 @@
+"use client";
+
+import { useActionState } from "react";
+import { addNote } from "@/app/admin/_actions/job-content";
+import { Field, FormMessage, Textarea } from "@/components/ui/field";
+import { SubmitButton } from "@/components/ui/submit";
+import { emptyState } from "@/lib/form-state";
+
+export function NoteForm({ jobId }: { jobId: number }) {
+  const [state, action, pending] = useActionState(addNote.bind(null, jobId), emptyState);
+  return (
+    <form action={action} className="flex flex-col gap-3">
+      <Field label="Comentario para el cliente" error={state.fields?.body}>
+        <Textarea
+          name="body"
+          required
+          placeholder="Las pastillas estaban al límite, las cambiamos."
+          defaultValue={state.values?.body}
+        />
+      </Field>
+      <FormMessage state={state.error ? state : {}} />
+      <SubmitButton variant="secondary" size="lg" pending={pending}>
+        Publicar comentario
+      </SubmitButton>
+    </form>
+  );
+}

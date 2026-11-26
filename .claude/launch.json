@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "db", "runtimeExecutable": "pnpm.cmd", "runtimeArgs": ["db:local"], "port": 54329 },
+    { "name": "web", "runtimeExecutable": "pnpm.cmd", "runtimeArgs": ["dev"], "port": 3000 }
+  ]
+}
