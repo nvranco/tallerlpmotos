@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { deleteJob } from "@/app/admin/_actions/jobs";
 import { JobForm } from "@/components/admin/job-form";
-import { NotesPanel, PhotosPanel, TemplatesPanel } from "@/components/admin/job-panels";
+import { NotesPanel, PhotosPanel } from "@/components/admin/job-panels";
 import { PageHeader, Section } from "@/components/admin/page-header";
 import { StatusControl } from "@/components/admin/status-control";
 import { Button } from "@/components/ui/button";
@@ -47,24 +47,21 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         brand={moto.brand}
       />
       <div className="mb-8">
-        <StatusControl jobId={id} status={job.status} />
+        <StatusControl status={job.status} />
         <p className="mt-2 text-sm text-muted">
           {job.status === "en_taller"
             ? "El cliente lo ve en su historial recién cuando lo finalizás."
             : "Visible en el historial del cliente."}
         </p>
       </div>
+      {/* Primero los datos, después las fotos y al final los comentarios. */}
       <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2">
+        <Section title="Datos">
+          <JobForm job={job} templates={templates} />
+        </Section>
         <div className="flex min-w-0 flex-col gap-8">
           <PhotosPanel job={job} photos={photos} />
           <NotesPanel jobId={id} notes={notes} />
-        </div>
-        <div className="flex min-w-0 flex-col gap-8">
-          <TemplatesPanel jobId={id} templates={templates} />
-          <Section title="Datos">
-            {/* La key rearma el formulario cuando cambian datos que afectan sus campos. */}
-            <JobForm key={`${job.status}-${job.isService}-${job.publicSummary}`} job={job} />
-          </Section>
           <ConfirmAction
             title="Borrar trabajo"
             description="Se borran sus comentarios y fotos. No se puede deshacer."

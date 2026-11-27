@@ -19,7 +19,8 @@ pnpm db:seed           # datos ficticios de demo
 pnpm dev               # http://localhost:3000
 ```
 
-Al panel se entra por `/admin/acceso/<ADMIN_TOKEN>`. En local, `pnpm admin:link` lo abre.
+Al panel se entra por `/admin` (o "Administración" al pie de la web) con la contraseña de
+`ADMIN_PASSWORD`. La de desarrollo está anotada en `.env.example`.
 Las patentes y mails de prueba están en `scripts/seed-data.ts`.
 
 ## Comandos
@@ -40,8 +41,9 @@ Cada push a `main` despliega. Dos servicios del mismo repo:
 - **web**: antes de cada deploy corre `pnpm db:migrate`; arranca con `pnpm start`.
 - **recordatorios**: `pnpm cron:reminders`, todos los días a las 12:00 UTC (9 h en Argentina).
 
-Las variables están descritas en `.env.example`. Los secretos (`ADMIN_TOKEN`, `SESSION_SECRET`)
-se generan y cargan, y se muestra el link del equipo, con:
+Las variables están descritas en `.env.example`. La contraseña del panel (`ADMIN_PASSWORD`)
+se carga y se cambia en Railway, en las variables del servicio web: al cambiarla se cierran
+todas las sesiones. El secreto de las sesiones (`SESSION_SECRET`) se genera con:
 
 ```bash
 pnpm railway:secrets

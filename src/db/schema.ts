@@ -1,6 +1,7 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   date,
   index,
   integer,
@@ -98,9 +99,12 @@ export const jobPhotos = pgTable(
   "job_photos",
   {
     id: serial("id").primaryKey(),
-    jobId: integer("job_id")
-      .notNull()
-      .references(() => jobs.id, { onDelete: "cascade" }),
+    /** Foto de un trabajo; vacío en la foto de ingreso. */
+    jobId: integer("job_id").references(() => jobs.id, { onDelete: "cascade" }),
+    /** Foto de ingreso: la que se saca al dar de alta la moto. Vacío en las de trabajos. */
+    motorcycleId: integer("motorcycle_id").references(() => motorcycles.id, {
+      onDelete: "cascade",
+    }),
     storageKey: text("storage_key").notNull(),
     thumbKey: text("thumb_key").notNull(),
     width: integer("width").notNull(),
@@ -109,7 +113,11 @@ export const jobPhotos = pgTable(
     isCover: boolean("is_cover").notNull().default(false),
     createdAt: createdAt(),
   },
-  (t) => [index("job_photos_job_idx").on(t.jobId)],
+  (t) => [
+    index("job_photos_job_idx").on(t.jobId),
+    index("job_photos_moto_idx").on(t.motorcycleId),
+    check("job_photos_owner_check", sql`(${t.jobId} is null) <> (${t.motorcycleId} is null)`),
+  ],
 );
 
 export const serviceTemplates = pgTable("service_templates", {
@@ -155,6 +163,8 @@ export const clientsRelations = relations(clients, ({ many }) => ({
 export const motorcyclesRelations = relations(motorcycles, ({ one, many }) => ({
   client: one(clients, { fields: [motorcycles.clientId], references: [clients.id] }),
   jobs: many(jobs),
+  /** Solo la de ingreso: las de trabajos cuelgan de cada trabajo. */
+  intakePhotos: many(jobPhotos),
 }));
 
 export const jobsRelations = relations(jobs, ({ one, many }) => ({
@@ -169,6 +179,10 @@ export const jobNotesRelations = relations(jobNotes, ({ one }) => ({
 
 export const jobPhotosRelations = relations(jobPhotos, ({ one }) => ({
   job: one(jobs, { fields: [jobPhotos.jobId], references: [jobs.id] }),
+  motorcycle: one(motorcycles, {
+    fields: [jobPhotos.motorcycleId],
+    references: [motorcycles.id],
+  }),
 }));
 
 export type Client = typeof clients.$inferSelect;

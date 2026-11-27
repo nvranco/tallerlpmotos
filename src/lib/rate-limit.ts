@@ -10,6 +10,10 @@ export function clientIp(headers: Headers): string {
   );
 }
 
+/** Borra los intentos de una clave: se usa cuando el ingreso salió bien. */
+export const clearAttempts = (key: string) =>
+  db().delete(schema.verifyAttempts).where(eq(schema.verifyAttempts.key, key));
+
 /** Registra un intento y devuelve false si ya se pasó el máximo en la ventana. */
 export async function consumeAttempt(key: string, max: number): Promise<boolean> {
   const since = new Date(Date.now() - WINDOW_MINUTES * 60_000);

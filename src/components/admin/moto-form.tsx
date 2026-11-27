@@ -5,12 +5,14 @@ import { createMoto, updateMoto } from "@/app/admin/_actions/motos";
 import { BrandIcon } from "@/components/brand/brand-icon";
 import { Field, FormMessage, Input, Select } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit";
+import { useFormErrors } from "@/components/ui/use-form-errors";
 import type { Motorcycle } from "@/db/schema";
 import { BRANDS } from "@/lib/brands";
-import { emptyState } from "@/lib/form-state";
+import { emptyState, type FormState } from "@/lib/form-state";
 import { formatPlate } from "@/lib/plate";
 import { reformatInput } from "@/lib/reformat-input";
 import { ClientFields } from "./client-fields";
+import { PhotoPick } from "./photo-pick";
 
 export function MotoForm({
   moto,
@@ -23,8 +25,15 @@ export function MotoForm({
   defaultClientId?: number;
   thenJob?: boolean;
 }) {
+  const [photo, setPhoto] = useState<File | null>(null);
   const [state, action, pending] = useActionState(
-    moto ? updateMoto.bind(null, moto.id) : createMoto,
+    moto
+      ? updateMoto.bind(null, moto.id)
+      : (previous: FormState, data: FormData) => {
+          // La foto elegida viaja aunque el campo se haya vaciado tras un error.
+          if (photo) data.set("photo", photo);
+          return createMoto(previous, data);
+        },
     emptyState,
   );
   const [brand, setBrand] = useState<string>(moto?.brand ?? "");
@@ -40,12 +49,13 @@ export function MotoForm({
   const value = (key: "model" | "year" | "color" | "nextServiceDate") =>
     state.values?.[key] ?? moto?.[key] ?? "";
 
+  const { errors, formProps } = useFormErrors(state);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form {...formProps} action={action} className="flex flex-col gap-4">
       {thenJob && <input type="hidden" name="next" value="trabajo" />}
       <fieldset className="flex flex-col gap-4">
         <legend className="label-caps mb-3 text-accent-text">Moto</legend>
-        <Field label="Patente" error={state.fields?.plate}>
+        <Field label="Patente" error={errors.plate}>
           <Input
             name="plate"
             required
@@ -62,7 +72,7 @@ export function MotoForm({
           />
         </Field>
         <div className="flex items-end gap-3">
-          <Field label="Marca" error={state.fields?.brand} className="flex-1">
+          <Field label="Marca" error={errors.brand} className="flex-1">
             <Select
               ref={brandRef}
               name="brand"
@@ -82,20 +92,23 @@ export function MotoForm({
           </Field>
           {brand && <BrandIcon brand={brand} className="h-12 w-20 shrink-0" />}
         </div>
-        <Field label="Modelo" error={state.fields?.model}>
+        <Field label="Modelo" error={errors.model}>
           <Input name="model" required placeholder="CG 150 Titan" defaultValue={value("model")} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Año" error={state.fields?.year}>
+          <Field label="Año" error={errors.year}>
             <Input name="year" inputMode="numeric" maxLength={4} defaultValue={value("year")} />
           </Field>
           <Field label="Color">
             <Input name="color" defaultValue={value("color")} />
           </Field>
         </div>
+        {!moto && (
+          <PhotoPick photo={photo} onPick={setPhoto} error={photo ? undefined : errors.photo} />
+        )}
         <Field
           label="Próximo service"
-          error={state.fields?.nextServiceDate}
+          error={errors.nextServiceDate}
           hint="Opcional. Al finalizar un service se calcula solo (un año después)."
         >
           <Input name="nextServiceDate" type="date" defaultValue={value("nextServiceDate")} />
@@ -119,7 +132,7 @@ export function MotoForm({
             ))}
           </Select>
         </Field>
-        {!moto && clientId === 0 && <ClientFields state={state} />}
+        {!moto && clientId === 0 && <ClientFields state={state} errors={errors} />}
       </fieldset>
 
       <FormMessage state={state} />

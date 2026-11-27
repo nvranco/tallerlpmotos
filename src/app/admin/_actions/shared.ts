@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
@@ -27,13 +27,19 @@ export async function setBikeCover(
   job: { motorcycleId: number; status: JobStatus },
   photoId: number,
 ) {
+  const open = job.status === "en_taller";
   const sameBike = eq(jobs.motorcycleId, job.motorcycleId);
   const replaced = db()
     .select({ id: jobs.id })
     .from(jobs)
-    .where(job.status === "en_taller" ? and(sameBike, eq(jobs.status, "en_taller")) : sameBike);
+    .where(open ? and(sameBike, eq(jobs.status, "en_taller")) : sameBike);
+  const ofJobs = inArray(jobPhotos.jobId, replaced);
   await db().transaction(async (tx) => {
-    await tx.update(jobPhotos).set({ isCover: false }).where(inArray(jobPhotos.jobId, replaced));
+    // La de ingreso solo se reemplaza cuando la nueva ya la ve el cliente.
+    await tx
+      .update(jobPhotos)
+      .set({ isCover: false })
+      .where(open ? ofJobs : or(ofJobs, eq(jobPhotos.motorcycleId, job.motorcycleId)));
     await tx.update(jobPhotos).set({ isCover: true }).where(eq(jobPhotos.id, photoId));
   });
 }

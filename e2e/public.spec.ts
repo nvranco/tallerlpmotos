@@ -65,8 +65,9 @@ test("patente inexistente, privacidad y accesos cerrados", async ({ page, reques
 
   await page.goto("/admin/motos");
   await expect(page).toHaveURL(/\/admin\/ingresar$/);
-  await page.goto("/admin/acceso/token-equivocado");
-  await expect(page.getByText("Ese link no es válido")).toBeVisible();
+  // El link con token ya no existe: lleva a la pantalla de contraseña.
+  await page.goto("/admin/acceso/token-viejo");
+  await expect(page).toHaveURL(/[/]admin[/]ingresar$/);
   expect((await request.get("/api/fotos/1")).status()).toBe(404);
   expect((await page.goto("/baja/no-existe"))?.status()).toBe(404);
 });

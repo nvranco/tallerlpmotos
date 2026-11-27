@@ -55,29 +55,14 @@ export async function updateJob(
   const parsed = parseForm(jobSchema, formData);
   if ("state" in parsed) return parsed.state;
 
-  const open = job.status === "en_taller";
+  // El estado llega solo cuando se tocó el control: se guarda junto con los datos.
+  const requested = String(formData.get("status") ?? "");
+  const status = Object.hasOwn(STATUS_LABEL, requested) ? (requested as JobStatus) : job.status;
+  const open = status === "en_taller";
   const finishedAt = open ? null : (parsed.data.finishedAt ?? job.finishedAt ?? todayIso());
   await db()
     .update(jobs)
-    .set({ ...parsed.data, finishedAt, updatedAt: new Date() })
-    .where(eq(jobs.id, id));
-  await recomputeNextService(job.motorcycleId, job.isService && !parsed.data.isService);
-  revalidatePath("/admin", "layout");
-  return { ok: "Trabajo guardado." };
-}
-
-export async function setStatus(id: number, status: JobStatus): Promise<void> {
-  await requireAdmin();
-  if (!Object.hasOwn(STATUS_LABEL, status)) return;
-  const job = await findJob(id);
-  const open = status === "en_taller";
-  await db()
-    .update(jobs)
-    .set({
-      status,
-      finishedAt: open ? null : (job.finishedAt ?? todayIso()),
-      updatedAt: new Date(),
-    })
+    .set({ ...parsed.data, status, finishedAt, updatedAt: new Date() })
     .where(eq(jobs.id, id));
   if (job.status === "en_taller" && !open) {
     // La portada elegida mientras estaba abierto pasa a ser la que ve el cliente.
@@ -87,8 +72,14 @@ export async function setStatus(id: number, status: JobStatus): Promise<void> {
       .where(and(eq(jobPhotos.jobId, id), eq(jobPhotos.isCover, true)));
     if (cover) await setBikeCover({ motorcycleId: job.motorcycleId, status }, cover.id);
   }
-  await recomputeNextService(job.motorcycleId, open && job.isService);
+  // Si deja de ser un service, o se reabre uno, su fecha deja de contar.
+  const reopened = open && job.status !== "en_taller";
+  await recomputeNextService(
+    job.motorcycleId,
+    job.isService && (!parsed.data.isService || reopened),
+  );
   revalidatePath("/admin", "layout");
+  return { ok: "Trabajo guardado." };
 }
 
 export async function deleteJob(id: number): Promise<void> {

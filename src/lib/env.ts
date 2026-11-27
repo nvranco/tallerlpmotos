@@ -1,5 +1,8 @@
 import "server-only";
 
+/** Solo para desarrollo en tu compu (está anotada en .env.example). */
+const DEV_ADMIN_PASSWORD = "taller-local";
+
 function required(name: string, devFallback: string): string {
   const value = process.env[name];
   if (value) return value;
@@ -14,8 +17,13 @@ export const env = {
   get databaseUrl() {
     return required("DATABASE_URL", "postgres://postgres:postgres@127.0.0.1:54329/postgres");
   },
-  get adminToken() {
-    return required("ADMIN_TOKEN", "dev-admin-token-solo-para-local");
+  /**
+   * Contraseña del taller. Sin ella en producción nadie puede entrar al panel, pero la web
+   * pública sigue andando: por eso no corta con un error.
+   */
+  get adminPassword() {
+    const fallback = process.env.NODE_ENV === "production" ? "" : DEV_ADMIN_PASSWORD;
+    return process.env.ADMIN_PASSWORD?.trim() || fallback || null;
   },
   get sessionSecret() {
     return required("SESSION_SECRET", "dev-session-secret-solo-para-local-0123456789");

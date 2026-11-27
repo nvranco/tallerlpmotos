@@ -1,32 +1,17 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import type { FormState } from "@/lib/form-state";
-import { recomputeNextService } from "@/lib/jobs";
 import { deleteObject, savePhoto } from "@/lib/storage";
 import { noteSchema, parseForm } from "@/lib/validation";
-import { findJob, findTemplates, setBikeCover, touch, withTemplates } from "./shared";
+import { findJob, setBikeCover, touch } from "./shared";
 
 const { jobs, jobNotes, jobPhotos } = schema;
 const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
-
-/** Agrega las tareas de una plantilla al resumen que ve el cliente. */
-export async function applyTemplate(jobId: number, templateId: number): Promise<void> {
-  await requireAdmin();
-  const job = await findJob(jobId);
-  const templates = await findTemplates([templateId]);
-  if (templates.length === 0) return;
-  const isService = job.isService || templates.some((t) => t.isService);
-  await db()
-    .update(jobs)
-    .set({ publicSummary: withTemplates(job.publicSummary, templates), isService })
-    .where(eq(jobs.id, jobId));
-  await recomputeNextService(job.motorcycleId);
-  await touch(jobId);
-}
 
 export async function addNote(
   jobId: number,
@@ -58,7 +43,7 @@ export async function uploadPhoto(jobId: number, formData: FormData): Promise<Fo
   if (!(file instanceof File) || file.size === 0) return { error: "No llegó ninguna foto." };
   if (file.size > MAX_PHOTO_BYTES) return { error: "La foto es demasiado pesada." };
   try {
-    const saved = await savePhoto(jobId, Buffer.from(await file.arrayBuffer()));
+    const saved = await savePhoto(`jobs/${jobId}`, Buffer.from(await file.arrayBuffer()));
     await db()
       .insert(jobPhotos)
       .values({ jobId, ...saved });
@@ -82,6 +67,18 @@ export async function setCoverPhoto(jobId: number, photoId: number): Promise<voi
   if (!photo) return;
   await setBikeCover(job, photo.id);
   await touch(jobId);
+}
+
+/** La estrella de la foto de ingreso: vuelve a ser la foto de la moto. */
+export async function setIntakeCover(motorcycleId: number, photoId: number): Promise<void> {
+  await requireAdmin();
+  const [photo] = await db()
+    .select({ id: jobPhotos.id })
+    .from(jobPhotos)
+    .where(and(eq(jobPhotos.id, photoId), eq(jobPhotos.motorcycleId, motorcycleId)));
+  if (!photo) return;
+  await setBikeCover({ motorcycleId, status: "finalizado" }, photo.id);
+  revalidatePath("/admin", "layout");
 }
 
 export async function deletePhoto(jobId: number, photoId: number): Promise<void> {

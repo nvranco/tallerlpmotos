@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { saveTemplate } from "@/app/admin/_actions/templates";
 import { Checkbox, Field, FormMessage, Input, Textarea } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit";
+import { useFormErrors } from "@/components/ui/use-form-errors";
 import type { ServiceTemplate } from "@/db/schema";
 import { emptyState } from "@/lib/form-state";
 
@@ -12,9 +13,10 @@ export function TemplateForm({ template }: { template?: ServiceTemplate }) {
     saveTemplate.bind(null, template?.id ?? null),
     emptyState,
   );
+  const { errors, formProps } = useFormErrors(state);
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <Field label="Nombre" error={state.fields?.name}>
+    <form {...formProps} action={action} className="flex flex-col gap-4">
+      <Field label="Nombre" error={errors.name}>
         <Input name="name" required defaultValue={state.values?.name ?? template?.name} />
       </Field>
       <Checkbox

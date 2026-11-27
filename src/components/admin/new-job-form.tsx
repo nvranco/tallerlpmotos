@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { createJob } from "@/app/admin/_actions/jobs";
 import { Checkbox, Field, FormMessage, Input, Textarea } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit";
+import { useFormErrors } from "@/components/ui/use-form-errors";
 import type { ServiceTemplate } from "@/db/schema";
 import { emptyState } from "@/lib/form-state";
 
@@ -17,9 +18,10 @@ export function NewJobForm({
   today: string;
 }) {
   const [state, action, pending] = useActionState(createJob.bind(null, motorcycleId), emptyState);
+  const { errors, formProps } = useFormErrors(state);
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <Field label="Qué hay que hacer" error={state.fields?.title}>
+    <form {...formProps} action={action} className="flex flex-col gap-4">
+      <Field label="Qué hay que hacer" error={errors.title}>
         <Input
           name="title"
           required
@@ -28,7 +30,7 @@ export function NewJobForm({
         />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Ingreso" error={state.fields?.receivedAt}>
+        <Field label="Ingreso" error={errors.receivedAt}>
           <Input
             name="receivedAt"
             type="date"
@@ -36,7 +38,7 @@ export function NewJobForm({
             defaultValue={state.values?.receivedAt ?? today}
           />
         </Field>
-        <Field label="Kilometraje" error={state.fields?.km}>
+        <Field label="Kilometraje" error={errors.km}>
           <Input name="km" inputMode="numeric" defaultValue={state.values?.km} />
         </Field>
       </div>

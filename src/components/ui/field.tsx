@@ -1,9 +1,9 @@
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, cloneElement, isValidElement, type ReactNode, useId } from "react";
 import { cn } from "@/lib/cn";
+import { controlClass } from "./control-class";
 
-/** Texto de 17px en los campos: evita el zoom automático de iOS. */
-export const controlClass =
-  "w-full min-h-12 rounded-md border border-line bg-surface px-3.5 text-base text-fg placeholder:text-faint focus:border-fg/60 aria-invalid:border-accent-text";
+export { controlClass } from "./control-class";
+export { Textarea } from "./textarea";
 
 export function Field({
   label,
@@ -18,29 +18,29 @@ export function Field({
   children: ReactNode;
   className?: string;
 }) {
+  const errorId = useId();
+  // El campo se marca en rojo y queda asociado a su explicación.
+  const control =
+    error && isValidElement<Record<string, unknown>>(children)
+      ? cloneElement(children, { "aria-invalid": true, "aria-describedby": errorId })
+      : children;
   return (
     <label className={cn("flex flex-col gap-1.5", className)}>
-      <span className="label-caps text-muted">{label}</span>
-      {children}
-      {error ? (
-        <span role="alert" className="text-sm text-accent-text">
+      <span className={cn("label-caps", error ? "text-accent-text" : "text-muted")}>{label}</span>
+      {/* Arriba del campo: se ve aunque el teclado tape lo de abajo. */}
+      {error && (
+        <span id={errorId} role="alert" className="text-sm text-accent-text">
           {error}
         </span>
-      ) : hint ? (
-        <span className="text-sm text-faint">{hint}</span>
-      ) : null}
+      )}
+      {control}
+      {hint && !error ? <span className="text-sm text-faint">{hint}</span> : null}
     </label>
   );
 }
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(controlClass, className)} {...props} />;
-}
-
-export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
-  return (
-    <textarea className={cn(controlClass, "min-h-24 py-3 leading-snug", className)} {...props} />
-  );
 }
 
 export function Select({ className, ...props }: ComponentProps<"select">) {

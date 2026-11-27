@@ -8,3 +8,10 @@ export function withTemplates(
   );
   return [summary, ...blocks].filter(Boolean).join("\n\n") || null;
 }
+
+/**
+ * Una plantilla está agregada si su nombre figura como renglón del resumen: vale para las
+ * elegidas al ingresar la moto, y si se borra el bloque se puede volver a sumar.
+ */
+export const hasTemplate = (summary: string, name: string) =>
+  summary.split("\n").some((line) => line.trim() === name.trim());

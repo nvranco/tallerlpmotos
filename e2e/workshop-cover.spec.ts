@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import sharp from "sharp";
-import { E2E_ENV } from "./env";
+import { signIn } from "./helpers";
 
 async function upload(page: Page, color: string, total: number) {
   const buffer = await sharp({
@@ -34,7 +34,7 @@ test("la portada de un trabajo abierto no cambia lo que ve el cliente hasta fina
       .getAttribute("src");
   };
 
-  await page.goto(`/admin/acceso/${E2E_ENV.ADMIN_TOKEN}`);
+  await signIn(page);
   await page.goto("/admin/motos");
   await page.getByRole("link", { name: /A00 1DMO/ }).click();
   await page.waitForURL(/[/]admin[/]motos[/][0-9]+$/);

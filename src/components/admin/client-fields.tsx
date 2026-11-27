@@ -2,15 +2,23 @@ import { Field, Input, Textarea } from "@/components/ui/field";
 import type { Client } from "@/db/schema";
 import type { FormState } from "@/lib/form-state";
 
-export function ClientFields({ state, client }: { state: FormState; client?: Client }) {
+export function ClientFields({
+  state,
+  errors,
+  client,
+}: {
+  state: FormState;
+  errors: Record<string, string>;
+  client?: Client;
+}) {
   const value = (key: "name" | "phone" | "email" | "notes") =>
     state.values?.[key] ?? client?.[key] ?? "";
   return (
     <>
-      <Field label="Nombre" error={state.fields?.name}>
+      <Field label="Nombre" error={errors.name}>
         <Input name="name" required autoComplete="off" defaultValue={value("name")} />
       </Field>
-      <Field label="Teléfono (WhatsApp)" error={state.fields?.phone}>
+      <Field label="Teléfono (WhatsApp)" error={errors.phone}>
         <Input
           name="phone"
           type="tel"
@@ -22,7 +30,7 @@ export function ClientFields({ state, client }: { state: FormState; client?: Cli
       </Field>
       <Field
         label="Mail"
-        error={state.fields?.email}
+        error={errors.email}
         hint="Con este mail el cliente entra al historial y recibe los avisos."
       >
         <Input

@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   // Sin el globo de Next en desarrollo: tapa la interfaz al revisarla.
   devIndicators: false,
   typedRoutes: false,
-  serverExternalPackages: ["sharp"],
+  serverExternalPackages: ["@react-pdf/renderer", "sharp"],
   experimental: {
     serverActions: {
       // Las fotos se comprimen en el celular antes de subir; este margen cubre varias juntas.

@@ -12,7 +12,7 @@ import { withTemplates } from "@/lib/templates";
 const secret = "un-secreto-de-prueba-suficientemente-largo";
 
 describe("sesiones", () => {
-  it("la del equipo muere si se rota el token o cambia el secreto", async () => {
+  it("la del equipo muere si cambia la contraseña o el secreto", async () => {
     const cookie = await signAdminSession("token-a", secret);
     expect(await isValidAdminSession(cookie, "token-a", secret)).toBe(true);
     expect(await isValidAdminSession(cookie, "token-b", secret)).toBe(false);

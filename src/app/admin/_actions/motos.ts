@@ -1,7 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, ne, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -10,7 +10,7 @@ import { requireAdmin } from "@/lib/auth";
 import { sendWelcome } from "@/lib/email";
 import type { FormState } from "@/lib/form-state";
 import { formatPlate } from "@/lib/plate";
-import { deleteObject } from "@/lib/storage";
+import { deleteObject, savePhoto } from "@/lib/storage";
 import { clientSchema, motoSchema, parseForm } from "@/lib/validation";
 
 const { clients, motorcycles, jobs, jobPhotos } = schema;
@@ -25,10 +25,25 @@ async function plateOwner(plate: string, exceptId = 0) {
   return row;
 }
 
+const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
+const MISSING_PHOTO = "Sacá o elegí una foto de la moto.";
+
+/** Lo tipeado, sin archivos: vuelve al formulario cuando hay un error. */
+const typed = (formData: FormData) =>
+  Object.fromEntries(
+    [...formData.entries()].flatMap(([k, v]) => (typeof v === "string" ? [[k, v]] : [])),
+  );
+
+const photoError = (formData: FormData, message: string): FormState => ({
+  error: "Revisá los datos marcados.",
+  fields: { photo: message },
+  values: typed(formData),
+});
+
 const duplicated = (plate: string, formData: FormData): FormState => ({
   error: `La patente ${formatPlate(plate)} ya está cargada.`,
   fields: { plate: "Ya existe" },
-  values: Object.fromEntries([...formData.entries()].map(([k, v]) => [k, String(v)])),
+  values: typed(formData),
 });
 
 /** Alta en una sola pantalla: moto y, si hace falta, el cliente. */
@@ -47,7 +62,18 @@ export async function createMoto(_prev: FormState, formData: FormData): Promise<
   if (!("data" in moto)) return {};
   if (await plateOwner(moto.data.plate)) return duplicated(moto.data.plate, formData);
 
-  const id = await db().transaction(async (tx) => {
+  const file = formData.get("photo");
+  if (!(file instanceof File) || file.size === 0) return photoError(formData, MISSING_PHOTO);
+  if (file.size > MAX_PHOTO_BYTES) return photoError(formData, "La foto es demasiado pesada.");
+  let photo: Awaited<ReturnType<typeof savePhoto>>;
+  try {
+    photo = await savePhoto("motos", Buffer.from(await file.arrayBuffer()));
+  } catch (error) {
+    console.error("No se pudo guardar la foto de ingreso", error);
+    return photoError(formData, "No pudimos leer esa foto. Probá con otra.");
+  }
+
+  const insert = db().transaction(async (tx) => {
     let owner = clientId;
     if (client && "data" in client) {
       const [created] = await tx
@@ -61,7 +87,14 @@ export async function createMoto(_prev: FormState, formData: FormData): Promise<
       .values({ ...moto.data, clientId: owner })
       .returning({ id: motorcycles.id });
     if (!created) throw new Error("No se pudo guardar la moto");
+    // La foto de ingreso arranca como foto principal de la moto.
+    await tx.insert(jobPhotos).values({ motorcycleId: created.id, ...photo, isCover: true });
     return created.id;
+  });
+  const id = await insert.catch(async (error) => {
+    // Sin moto no queda nadie que use los archivos.
+    await Promise.allSettled([deleteObject(photo.storageKey), deleteObject(photo.thumbKey)]);
+    throw error;
   });
 
   after(() => sendWelcome(id));
@@ -112,11 +145,12 @@ export async function updateClient(
 
 export async function deleteMoto(id: number): Promise<void> {
   await requireAdmin();
+  // Las de sus trabajos y la de ingreso.
   const photos = await db()
     .select({ key: jobPhotos.storageKey, thumb: jobPhotos.thumbKey })
     .from(jobPhotos)
-    .innerJoin(jobs, eq(jobPhotos.jobId, jobs.id))
-    .where(eq(jobs.motorcycleId, id));
+    .leftJoin(jobs, eq(jobPhotos.jobId, jobs.id))
+    .where(or(eq(jobs.motorcycleId, id), eq(jobPhotos.motorcycleId, id)));
   const [moto] = await db()
     .delete(motorcycles)
     .where(eq(motorcycles.id, id))

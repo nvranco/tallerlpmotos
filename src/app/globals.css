@@ -42,10 +42,16 @@
   --animate-sheet: sheet-in 0.32s cubic-bezier(0.32, 0.72, 0, 1);
   --animate-fade: fade-in 0.2s ease-out;
   --animate-caret: caret-blink 1.1s step-end infinite;
+  --animate-pop: pop 0.35s cubic-bezier(0.32, 0.72, 0, 1);
 
   @keyframes sheet-in {
     from {
       transform: translateY(100%);
+    }
+  }
+  @keyframes pop {
+    40% {
+      transform: scale(1.035);
     }
   }
   @keyframes caret-blink {

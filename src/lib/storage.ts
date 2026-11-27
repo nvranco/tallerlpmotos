@@ -68,7 +68,7 @@ export async function deleteObject(key: string) {
 }
 
 /** Normaliza la foto (rota según EXIF, descarta metadatos como el GPS) y genera miniatura. */
-export async function savePhoto(jobId: number, input: Buffer) {
+export async function savePhoto(folder: string, input: Buffer) {
   const image = sharp(input, { failOn: "error", limitInputPixels: 60_000_000 }).rotate();
   const full = await image
     .clone()
@@ -81,11 +81,20 @@ export async function savePhoto(jobId: number, input: Buffer) {
     .webp({ quality: 74 })
     .toBuffer();
 
-  const base = `jobs/${jobId}/${randomUUID()}`;
+  const base = `${folder}/${randomUUID()}`;
   const storageKey = `${base}.webp`;
   const thumbKey = `${base}-thumb.webp`;
   await Promise.all([putObject(storageKey, full.data), putObject(thumbKey, thumb)]);
   return { storageKey, thumbKey, width: full.info.width, height: full.info.height };
+}
+
+/** Los bytes de una foto, para armar documentos en el servidor. */
+export async function readBytes(key: string): Promise<Buffer> {
+  const config = requireStorage();
+  if (!config) return readFile(localPath(key));
+  const { Body } = await s3(config).send(new GetObjectCommand({ Bucket: config.name, Key: key }));
+  if (!Body) throw new Error("La foto está vacía");
+  return Buffer.from(await Body.transformToByteArray());
 }
 
 /** Devuelve una URL firmada (bucket) o los bytes (disco local). */

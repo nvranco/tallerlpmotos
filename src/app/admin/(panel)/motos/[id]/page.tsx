@@ -3,8 +3,11 @@ import { Clock, Eye, Pencil, Plus, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { setIntakeCover } from "@/app/admin/_actions/job-content";
+import { CoverStar } from "@/components/admin/cover-star";
 import { JobList } from "@/components/admin/job-list";
 import { PageHeader, Section } from "@/components/admin/page-header";
+import { Gallery } from "@/components/gallery";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { db, schema } from "@/db";
@@ -26,6 +29,7 @@ export default async function MotoDetail({ params }: { params: Promise<{ id: str
     where: eq(schema.motorcycles.id, id),
     with: {
       client: true,
+      intakePhotos: true,
       jobs: { orderBy: [desc(schema.jobs.receivedAt), desc(schema.jobs.id)] },
     },
   });
@@ -89,9 +93,29 @@ export default async function MotoDetail({ params }: { params: Promise<{ id: str
             </Link>
           </div>
         </div>
-        <Section title="Trabajos" aside={moto.jobs.length}>
-          <JobList jobs={moto.jobs} />
-        </Section>
+        <div className="flex min-w-0 flex-col gap-8">
+          <Section title="Trabajos" aside={moto.jobs.length}>
+            <JobList jobs={moto.jobs} />
+          </Section>
+          {moto.intakePhotos.length > 0 && (
+            <Section title="Foto de ingreso">
+              <Gallery
+                photos={moto.intakePhotos}
+                label="Ingreso al taller"
+                actions={Object.fromEntries(
+                  moto.intakePhotos.map((photo) => [
+                    photo.id,
+                    <CoverStar
+                      key={photo.id}
+                      action={setIntakeCover.bind(null, id, photo.id)}
+                      pressed={photo.isCover}
+                    />,
+                  ]),
+                )}
+              />
+            </Section>
+          )}
+        </div>
       </div>
     </>
   );

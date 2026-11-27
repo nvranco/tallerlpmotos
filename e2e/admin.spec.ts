@@ -1,14 +1,13 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 import { addMonths, formatDate, todayIso } from "../src/lib/dates";
-import { E2E_ENV } from "./env";
-import { shot, verify } from "./helpers";
+import { shot, signIn, testPhoto, verify } from "./helpers";
 
 const PLATE = "A999TST";
 const EMAIL = "prueba@example.com";
 
 test("recorrido del taller: alta, trabajo, fotos y entrega", async ({ page, browser }) => {
-  await page.goto(`/admin/acceso/${E2E_ENV.ADMIN_TOKEN}`);
+  await signIn(page);
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: /Próximos services/ })).toBeVisible();
   await expect(
@@ -19,7 +18,7 @@ test("recorrido del taller: alta, trabajo, fotos y entrega", async ({ page, brow
   // Desde cualquier listado: nuevo trabajo, y si la moto no está se crea ahí mismo.
   await page.getByRole("link", { name: "Nuevo trabajo" }).click();
   await shot(page, "11-elegir-moto");
-  await page.getByRole("link", { name: "Crear moto nueva" }).click();
+  await page.getByRole("link", { name: "Moto nueva" }).click();
   // El buscador de la pantalla anterior también dice "patente": se espera el cambio.
   await page.waitForURL("**/admin/motos/nueva**");
   await expect(page.getByRole("heading", { name: "Nueva moto" })).toBeVisible();
@@ -29,6 +28,8 @@ test("recorrido del taller: alta, trabajo, fotos y entrega", async ({ page, brow
   await page.getByLabel("Nombre").fill("Cliente De Prueba");
   await page.getByLabel("Teléfono").fill("11 5555-0199");
   await page.getByLabel("Mail").fill(EMAIL);
+  await page.getByLabel("Galería").setInputFiles(await testPhoto("#10307a"));
+  await expect(page.getByRole("img", { name: "Foto elegida" })).toBeVisible();
   await shot(page, "12-nueva-moto");
   await page.getByRole("button", { name: "Cargar moto" }).click();
   // Al guardar sigue derecho con el trabajo de esa moto.
@@ -77,9 +78,12 @@ test("recorrido del taller: alta, trabajo, fotos y entrega", async ({ page, brow
   const owner = await browser.newPage();
   await verify(owner, PLATE, EMAIL);
   await expect(owner.getByText("Quedó impecable.")).toBeVisible();
+  await expect(owner.getByRole("heading", { name: "Ingreso al taller" })).toBeVisible();
   await expect(owner.getByText("Cambio de aceite de motor")).toBeVisible();
   await expect(owner.getByRole("button", { name: /Ampliar foto de la moto/ })).toBeVisible();
-  const image = owner.getByRole("button", { name: /Ampliar foto 1/ }).locator("img");
+  const image = owner
+    .getByRole("button", { name: /Ampliar foto 1 de 1: Service de prueba/ })
+    .locator("img");
   await image.scrollIntoViewIfNeeded();
   await expect
     .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))

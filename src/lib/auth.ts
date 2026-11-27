@@ -10,10 +10,11 @@ import {
   OWNER_COOKIE,
   OWNER_MAX_AGE,
   readOwnerSession,
+  signAdminSession,
   signOwnerSession,
 } from "./session";
 
-export const cookieOptions = (maxAge: number) => ({
+const cookieOptions = (maxAge: number) => ({
   httpOnly: true,
   sameSite: "lax" as const,
   secure: process.env.NODE_ENV === "production",
@@ -23,12 +24,19 @@ export const cookieOptions = (maxAge: number) => ({
 
 export async function isAdmin(): Promise<boolean> {
   const store = await cookies();
-  return isValidAdminSession(store.get(ADMIN_COOKIE)?.value, env.adminToken, env.sessionSecret);
+  const password = env.adminPassword;
+  if (!password) return false;
+  return isValidAdminSession(store.get(ADMIN_COOKIE)?.value, password, env.sessionSecret);
 }
 
 /** Se llama en cada página y Server Action del panel: proxy.ts solo no alcanza. */
 export async function requireAdmin(): Promise<void> {
   if (!(await isAdmin())) redirect("/admin/ingresar");
+}
+
+export async function startAdminSession(password: string) {
+  const token = await signAdminSession(password, env.sessionSecret);
+  (await cookies()).set(ADMIN_COOKIE, token, cookieOptions(ADMIN_MAX_AGE));
 }
 
 export async function endAdminSession() {
@@ -51,5 +59,3 @@ export async function grantOwnerAccess(motoId: number, email: string) {
   const token = await signOwnerSession(trimmed, env.sessionSecret);
   store.set(OWNER_COOKIE, token, cookieOptions(OWNER_MAX_AGE));
 }
-
-export { ADMIN_MAX_AGE };

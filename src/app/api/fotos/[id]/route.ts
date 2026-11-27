@@ -13,14 +13,18 @@ export async function GET(request: Request, ctx: { params: Promise<{ id: string 
 
   const photo = await db().query.jobPhotos.findFirst({
     where: eq(schema.jobPhotos.id, id),
-    with: { job: { with: { motorcycle: { with: { client: true } } } } },
+    with: {
+      job: { with: { motorcycle: { with: { client: true } } } },
+      motorcycle: { with: { client: true } },
+    },
   });
   if (!photo) return notFound();
 
   if (!(await isAdmin())) {
-    const { job } = photo;
-    const owner = await hasOwnerAccess(job.motorcycleId, job.motorcycle.client.email);
-    if (!owner || job.status === "en_taller") return notFound();
+    // De un trabajo o de ingreso: en los dos casos manda el dueño de la moto.
+    const moto = photo.job?.motorcycle ?? photo.motorcycle;
+    if (!moto || photo.job?.status === "en_taller") return notFound();
+    if (!(await hasOwnerAccess(moto.id, moto.client.email))) return notFound();
   }
 
   const thumb = new URL(request.url).searchParams.get("size") === "thumb";

@@ -26,7 +26,7 @@ export function BikePicker({ bikes }: { bikes: PickerBike[] }) {
         value={query}
         onChange={setQuery}
         placeholder="Patente, modelo o cliente"
-        action={{ href: "/admin/motos/nueva?trabajo=1", label: "Crear moto nueva" }}
+        action={{ href: "/admin/motos/nueva?trabajo=1", label: "Moto nueva" }}
       />
       <ul className="divide-y divide-line">
         {visible.map((bike) => (

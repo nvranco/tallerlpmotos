@@ -27,14 +27,15 @@ export const listMotos = cache(async (): Promise<MotoSummary[]> => {
     with: {
       client: true,
       jobs: { with: { photos: { columns: { id: true, isCover: true } } } },
+      intakePhotos: { columns: { id: true, isCover: true } },
     },
     orderBy: desc(schema.motorcycles.createdAt),
   });
 
   return rows
-    .map(({ jobs, ...moto }) => {
+    .map(({ jobs, intakePhotos, ...moto }) => {
       const sorted = [...jobs].sort(byRecency);
-      const photoId = pickCover(sorted.flatMap((j) => j.photos))?.id;
+      const photoId = pickCover([...sorted.flatMap((j) => j.photos), ...intakePhotos])?.id;
       const last = sorted[0];
       return {
         ...moto,

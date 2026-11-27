@@ -9,6 +9,7 @@ import {
   normalizePlate,
   plateMask,
 } from "@/lib/plate";
+import { aboutNextService, summaryBlocks } from "@/lib/report";
 import { matches } from "@/lib/search";
 import { dueReminder, resolveNextService } from "@/lib/service-logic";
 import { SHOP } from "@/lib/shop";
@@ -133,5 +134,20 @@ describe("encuadre del mapa", () => {
     // Queda margen a la derecha del cruce para leer "Av. San Martín".
     expect(cross.x - center.x).toBeGreaterThan(view.pin.x);
     expect(cross.x - center.x).toBeLessThan(width / 2 - 50);
+  });
+});
+
+describe("PDF del historial", () => {
+  it("deja afuera los comentarios sobre el próximo service", () => {
+    expect(aboutNextService("Próximo servicio a los 9000 km o un año.")).toBe(true);
+    expect(aboutNextService("proxima service en marzo")).toBe(true);
+    expect(aboutNextService("Las pastillas estaban al límite, las cambiamos.")).toBe(false);
+  });
+  it("separa párrafos de listas de tareas", () => {
+    expect(summaryBlocks("Aceite.\n\nOpción 1\n• Uno\n• Dos\nExtra")).toEqual([
+      { tasks: false, lines: ["Aceite.", "Opción 1"] },
+      { tasks: true, lines: ["• Uno", "• Dos"] },
+      { tasks: false, lines: ["Extra"] },
+    ]);
   });
 });

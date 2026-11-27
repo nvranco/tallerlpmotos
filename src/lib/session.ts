@@ -1,5 +1,5 @@
 /** Firma y verificación de cookies. Sin dependencias de Next para poder usarse en proxy.ts. */
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
 
 export const ADMIN_COOKIE = "lp_admin";
@@ -33,21 +33,25 @@ async function verify(token: string, secret: string) {
   }
 }
 
-/** La sesión queda atada al token vigente: si se rota ADMIN_TOKEN, se cierran todas. */
-const adminFingerprint = (adminToken: string) => sha256(`admin:${adminToken}`).slice(0, 32);
+/**
+ * La sesión queda atada a la contraseña vigente: si se cambia, se cierran todas. La huella va
+ * firmada con el secreto, así que una cookie filtrada no sirve para adivinar la contraseña.
+ */
+const adminFingerprint = (password: string, secret: string) =>
+  createHmac("sha256", secret).update(`admin:${password}`).digest("hex").slice(0, 32);
 
-export function signAdminSession(adminToken: string, secret: string) {
-  return sign({ role: "admin", fp: adminFingerprint(adminToken) }, secret, ADMIN_MAX_AGE);
+export function signAdminSession(password: string, secret: string) {
+  return sign({ role: "admin", fp: adminFingerprint(password, secret) }, secret, ADMIN_MAX_AGE);
 }
 
 export async function isValidAdminSession(
   cookie: string | undefined,
-  adminToken: string,
+  password: string,
   secret: string,
 ): Promise<boolean> {
   if (!cookie) return false;
   const payload = await verify(cookie, secret);
-  return payload?.role === "admin" && payload.fp === adminFingerprint(adminToken);
+  return payload?.role === "admin" && payload.fp === adminFingerprint(password, secret);
 }
 
 /** motoId → huella del mail con el que se verificó. Si el taller cambia el mail, caduca. */

@@ -1,4 +1,5 @@
 import { and, desc, eq, ne } from "drizzle-orm";
+import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BikePhoto } from "@/components/public/bike-photo";
@@ -8,6 +9,7 @@ import { MotoHeader, PlateNotFound } from "@/components/public/moto-parts";
 import { StepScreen } from "@/components/public/step-screen";
 import { Timeline } from "@/components/public/timeline";
 import { VerifyForm } from "@/components/public/verify-form";
+import { buttonClass } from "@/components/ui/button";
 import { db, schema } from "@/db";
 import type { Client, Motorcycle } from "@/db/schema";
 import { hasOwnerAccess, isAdmin } from "@/lib/auth";
@@ -71,22 +73,33 @@ async function History({ moto }: { moto: Motorcycle }) {
     },
   });
 
-  // Solo fotos de trabajos finalizados: son las que el dueño puede ver.
-  const cover = pickCover(jobs.flatMap((job) => job.photos));
+  const intake = await db()
+    .select()
+    .from(schema.jobPhotos)
+    .where(eq(schema.jobPhotos.motorcycleId, moto.id));
+  // Fotos de trabajos finalizados y la de ingreso: son las que el dueño puede ver.
+  const cover = pickCover([...jobs.flatMap((job) => job.photos), ...intake]);
 
   return (
     <div className="flex flex-1 flex-col gap-6">
       <MotoHeader moto={moto} />
       {cover && <BikePhoto photo={cover} name={`${brandName(moto.brand)} ${moto.model}`} />}
       <section aria-label="Historial de trabajos" className="pt-2">
-        {jobs.length > 0 ? (
-          <Timeline jobs={jobs} />
+        {jobs.length > 0 || intake.length > 0 ? (
+          <Timeline jobs={jobs} intake={intake} />
         ) : (
           <p className="rounded-md border border-line p-6 text-center text-muted">
             Todavía no hay trabajos finalizados. Cuando terminemos el primero lo vas a ver acá.
           </p>
         )}
       </section>
+      {(jobs.length > 0 || intake.length > 0) && (
+        // Enlace común: la respuesta es un archivo, no una pantalla.
+        <a href={`/api/historial/${moto.plate}`} download className={buttonClass({ size: "lg" })}>
+          <Download aria-hidden />
+          <span className="cap-center">Descargar PDF</span>
+        </a>
+      )}
     </div>
   );
 }
