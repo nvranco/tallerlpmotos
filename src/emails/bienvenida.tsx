@@ -1,5 +1,5 @@
 import { Text } from "react-email";
-import { BikeSummary, Cta, Title } from "./blocks";
+import { type BikeInfo, BikeSummary, Cta, Title } from "./blocks";
 import { EmailLayout, type LayoutProps } from "./EmailLayout";
 import { sample } from "./sample";
 import { color, text } from "./theme";
@@ -7,11 +7,11 @@ import { color, text } from "./theme";
 export interface WelcomeProps extends LayoutProps {
   name: string;
   bike: string;
-  plate: string;
+  moto: BikeInfo;
   historyUrl: string;
 }
 
-export default function Welcome({ name, bike, plate, historyUrl, ...layout }: WelcomeProps) {
+export default function Welcome({ name, bike, moto, historyUrl, ...layout }: WelcomeProps) {
   return (
     <EmailLayout {...layout} preview={`Ya podés ver el historial de tu ${bike}`}>
       <Title>{`Hola ${name}`}</Title>
@@ -19,12 +19,7 @@ export default function Welcome({ name, bike, plate, historyUrl, ...layout }: We
         Cargamos tu moto en LP Motos. Desde ahora podés ver cada trabajo que le hacemos, con fotos y
         comentarios.
       </Text>
-      <BikeSummary
-        heading="Tu moto"
-        rows={[["Entrás con", "Patente y mail"]]}
-        bike={bike}
-        plate={plate}
-      />
+      <BikeSummary moto={moto} baseUrl={layout.baseUrl} />
       <Cta href={historyUrl}>Mi moto</Cta>
       <Text style={{ ...text, fontSize: "14px", lineHeight: "21px", color: color.muted }}>
         Para que tus datos no queden públicos, la web te va a pedir el mail donde recibiste este

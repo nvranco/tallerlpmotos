@@ -5,7 +5,7 @@ import { db, schema } from "@/db";
 import Reminder, { reminderSubject } from "@/emails/recordatorio";
 import { brandName } from "./brands";
 import { formatDate, todayIso } from "./dates";
-import { emailLinks, firstName, sendOnce } from "./email";
+import { bikeInfo, emailLinks, firstName, sendOnce } from "./email";
 import { env } from "./env";
 import { formatPlate } from "./plate";
 import { dueReminder } from "./service-logic";
@@ -67,7 +67,7 @@ export async function runReminders({ dryRun = false, today = todayIso() } = {}) 
           kind,
           name: firstName(client.name),
           bike,
-          plate,
+          moto: bikeInfo(moto),
           historyUrl: `${env.publicUrl}/moto/${moto.plate}`,
           turnUrl:
             whatsappUrl(SHOP.whatsapp, `Hola! Quiero un turno de service para la ${plate}.`) ?? "",

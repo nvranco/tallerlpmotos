@@ -1,66 +1,44 @@
 import { Button, Img, Section, Text } from "react-email";
-import { caps, color, font, text } from "./theme";
+import { brandName, isBrandSlug } from "@/lib/brands";
+import { color, font, text } from "./theme";
 
-const plateCell = {
-  backgroundColor: "#ffffff",
-  borderTop: `8px solid ${color.plate}`,
-  borderRadius: "8px",
-  padding: "4px 12px 6px",
-  fontFamily: font,
-  fontSize: "20px",
-  lineHeight: "24px",
-  letterSpacing: "2px",
-  color: "#000000",
-};
-
-const line = { borderTop: `1px solid ${color.line}`, padding: "10px 0" };
-
-/** La moto con su chapa, igual que en la web, y los datos en renglones: sin marcos. */
-export function BikeSummary({
-  heading,
-  rows,
-  bike,
-  plate,
-}: {
-  heading: string;
-  rows: [label: string, value: string][];
-  bike: string;
+export interface BikeInfo {
+  /** Slug de la marca, para su logo. */
+  brand: string;
+  model: string;
+  year: number | null;
+  color: string | null;
   plate: string;
-}) {
-  const [top, ...rest] = plate.split(" ");
+}
+
+/** Igual que el encabezado de la moto en la web: modelo, datos con la patente y la marca. */
+export function BikeSummary({ moto, baseUrl }: { moto: BikeInfo; baseUrl: string }) {
+  const brand = isBrandSlug(moto.brand) ? moto.brand : "otra";
+  const details = [brandName(moto.brand), moto.year, moto.color].filter(Boolean).join(" · ");
   return (
     <Section style={{ margin: "6px 0 22px" }}>
       <table width="100%" cellPadding={0} cellSpacing={0} role="presentation">
         <tbody>
           <tr>
             <td valign="middle" style={{ paddingBottom: "14px" }}>
-              <Text style={{ ...caps, color: color.muted }}>{heading}</Text>
-              <Text style={{ ...text, margin: "4px 0 0", fontSize: "20px" }}>{bike}</Text>
+              <Text style={{ ...text, margin: 0, fontSize: "22px", lineHeight: "28px" }}>
+                {moto.model.toUpperCase()}
+              </Text>
+              <Text style={{ ...text, margin: "2px 0 0", color: color.muted }}>
+                {details} · <span style={{ whiteSpace: "nowrap" }}>{moto.plate}</span>
+              </Text>
             </td>
-            <td align="right" valign="middle" style={{ paddingBottom: "14px" }}>
-              <table align="right" cellPadding={0} cellSpacing={0} role="presentation">
-                <tbody>
-                  <tr>
-                    <td align="center" bgcolor="#ffffff" style={plateCell}>
-                      {top}
-                      <br />
-                      {rest.join(" ")}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <td align="right" valign="middle" width="96" style={{ paddingBottom: "14px" }}>
+              {/* PNG con fondo negro: los clientes de correo no muestran SVG. */}
+              <Img
+                src={`${baseUrl}/brands/email/${brand}.png`}
+                width="96"
+                height="64"
+                alt={brandName(moto.brand)}
+                style={{ display: "block" }}
+              />
             </td>
           </tr>
-          {rows.map(([label, value]) => (
-            <tr key={label}>
-              <td style={line}>
-                <Text style={{ ...caps, color: color.muted }}>{label}</Text>
-              </td>
-              <td align="right" style={line}>
-                <Text style={{ ...text, margin: 0 }}>{value}</Text>
-              </td>
-            </tr>
-          ))}
         </tbody>
       </table>
     </Section>

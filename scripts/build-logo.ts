@@ -2,7 +2,7 @@
  * Genera todos los assets de marca a partir de la imagen original de Luciano
  * (negro sobre blanco, 225x225). Correr con `pnpm assets:logo`.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import potrace from "potrace";
 import sharp from "sharp";
@@ -83,6 +83,19 @@ async function main() {
   // Los clientes de correo no muestran SVG: el ícono de WhatsApp va como imagen.
   const whatsapp = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="72" height="72"><path fill="#1da851" d="${WHATSAPP_PATH}"/></svg>`;
   await sharp(Buffer.from(whatsapp)).png().toFile("public/brand/email-whatsapp.png");
+
+  // Logos de marcas para los mails (3x), alineados a la derecha sobre negro.
+  await mkdir("public/brands/email", { recursive: true });
+  for (const file of (await readdir("public/brands")).filter((f) => f.endsWith(".svg"))) {
+    const icon = await sharp(`public/brands/${file}`, { density: 288 })
+      .resize({ width: 288, height: 192, fit: "inside" })
+      .png()
+      .toBuffer();
+    await sharp({ create: { width: 288, height: 192, channels: 3, background: "#000000" } })
+      .composite([{ input: icon, gravity: "east" }])
+      .png()
+      .toFile(`public/brands/email/${file.replace(".svg", ".png")}`);
+  }
 
   console.log("Assets de marca generados.");
 }

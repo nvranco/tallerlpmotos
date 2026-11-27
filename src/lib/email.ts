@@ -4,6 +4,7 @@ import { createElement, type ReactElement } from "react";
 import { render } from "react-email";
 import { Resend } from "resend";
 import { db, schema } from "@/db";
+import type { Motorcycle } from "@/db/schema";
 import Welcome from "@/emails/bienvenida";
 import { brandName } from "./brands";
 import { todayIso } from "./dates";
@@ -13,6 +14,15 @@ import { formatPlate } from "./plate";
 const { emailLog, motorcycles } = schema;
 
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
+
+/** Datos de la moto que muestran los mails. */
+export const bikeInfo = (moto: Motorcycle) => ({
+  brand: moto.brand,
+  model: moto.model,
+  year: moto.year,
+  color: moto.color,
+  plate: formatPlate(moto.plate),
+});
 
 export const emailLinks = (token: string) => ({
   baseUrl: env.publicUrl,
@@ -101,7 +111,7 @@ export async function sendWelcome(motorcycleId: number): Promise<void> {
           ...emailLinks(client.unsubscribeToken),
           name: firstName(client.name),
           bike,
-          plate: formatPlate(moto.plate),
+          moto: bikeInfo(moto),
           historyUrl: `${env.publicUrl}/moto/${moto.plate}`,
         }),
       },
