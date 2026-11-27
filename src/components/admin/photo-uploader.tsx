@@ -34,7 +34,7 @@ export function PhotoUploader({ jobId }: { jobId: number }) {
 
   const button = (primary: boolean) =>
     cn(
-      buttonClass({ variant: primary ? "primary" : "secondary" }),
+      buttonClass({ variant: primary ? "primary" : "ghost" }),
       "min-h-13 cursor-pointer has-focus-visible:outline-2",
       progress && "pointer-events-none opacity-45",
     );

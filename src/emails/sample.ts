@@ -4,6 +4,6 @@ export const sample = {
   unsubscribeUrl: "http://localhost:3000/baja/ejemplo",
   name: "Martina",
   bike: "Honda CB 190R",
-  plate: "A123 BCD",
+  plate: "A12 3BCD",
   historyUrl: "http://localhost:3000/moto/A123BCD",
 };

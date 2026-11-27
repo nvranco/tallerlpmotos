@@ -1,8 +1,9 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import { stepFieldClass, stepFormClass } from "@/components/public/step-field";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/field";
+import { cn } from "@/lib/cn";
 
 /** Para la app instalada (sobre todo en iPhone), que no comparte sesión con el navegador. */
 export function AccessForm() {
@@ -16,18 +17,19 @@ export function AccessForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3">
-      <Field label="Link de acceso del equipo">
-        <Input
-          type="password"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="Pegá el link acá"
-          autoComplete="off"
-          autoCapitalize="none"
-        />
-      </Field>
-      <Button type="submit" size="lg" disabled={!value.trim()}>
+    <form onSubmit={onSubmit} className={stepFormClass}>
+      <input
+        type="password"
+        aria-label="Link de acceso del equipo"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        required
+        placeholder="Pegá el link acá"
+        autoComplete="off"
+        autoCapitalize="none"
+        className={cn(stepFieldClass, "px-2 text-base")}
+      />
+      <Button type="submit" size="lg">
         Ingresar
       </Button>
     </form>

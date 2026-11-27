@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatPlate } from "@/lib/plate";
 import { matches } from "@/lib/search";
+import { ListToolbar } from "./list-toolbar";
 import { MotoThumb } from "./moto-thumb";
-import { SearchField } from "./search";
 
 export interface PickerBike {
   id: number;
@@ -22,7 +22,12 @@ export function BikePicker({ bikes }: { bikes: PickerBike[] }) {
   const visible = bikes.filter((b) => matches(query, [b.plate, b.name, b.client]));
   return (
     <div className="flex flex-col gap-3">
-      <SearchField value={query} onChange={setQuery} placeholder="Patente, modelo o cliente" />
+      <ListToolbar
+        value={query}
+        onChange={setQuery}
+        placeholder="Patente, modelo o cliente"
+        action={{ href: "/admin/motos/nueva?trabajo=1", label: "Crear moto nueva" }}
+      />
       <ul className="divide-y divide-line">
         {visible.map((bike) => (
           <li key={bike.id}>

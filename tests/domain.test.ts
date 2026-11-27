@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { addDays, addMonths, isIsoDate, todayIso } from "@/lib/dates";
-import { formatPlate, isValidPlate, normalizePlate } from "@/lib/plate";
+import { mapView, project } from "@/lib/map";
+import {
+  formatPlate,
+  formatSearchQuery,
+  isValidPlate,
+  normalizePlate,
+  plateMask,
+} from "@/lib/plate";
 import { matches } from "@/lib/search";
 import { dueReminder, resolveNextService } from "@/lib/service-logic";
+import { SHOP } from "@/lib/shop";
 import { toWhatsappNumber } from "@/lib/whatsapp";
 
 describe("patentes", () => {
@@ -14,8 +22,20 @@ describe("patentes", () => {
     expect(isValidPlate("12")).toBe(false);
   });
   it("las separa para leerlas", () => {
-    expect(formatPlate("a123bcd")).toBe("A123 BCD");
+    expect(formatPlate("a123bcd")).toBe("A12 3BCD");
     expect(formatPlate("123abc")).toBe("123 ABC");
+  });
+  it("las formatea mientras se tipea y descarta símbolos", () => {
+    expect(formatPlate("a1")).toBe("A1");
+    expect(formatPlate("a-12.3")).toBe("A12 3");
+    expect(formatPlate("a12 3bcd!")).toBe("A12 3BCD");
+  });
+  it("en el buscador solo transforma lo que parece patente", () => {
+    expect(formatSearchQuery("a123b")).toBe("A12 3B");
+    expect(formatSearchQuery("123ab")).toBe("123 AB");
+    expect(formatSearchQuery("julián pérez")).toBe("julián pérez");
+    expect(formatSearchQuery("11 5555")).toBe("11 5555");
+    expect(matches(formatSearchQuery("a123bcd"), ["A123BCD"])).toBe(true);
   });
 });
 
@@ -73,5 +93,37 @@ describe("WhatsApp y búsqueda", () => {
     expect(matches("julian", ["Julián Pérez"])).toBe(true);
     expect(matches("a123 bcd", ["A123BCD"])).toBe(true);
     expect(matches("zanella", ["Honda"])).toBe(false);
+  });
+});
+
+describe("máscara de la patente", () => {
+  const view = (input: string) => {
+    const { cells, caret } = plateMask(input);
+    return [cells.map((c) => c.char).join(""), cells.filter((c) => c.typed).length, caret];
+  };
+  it("arranca a la izquierda y reemplaza el ejemplo letra por letra", () => {
+    expect(view("")).toEqual(["A12 3BCD", 0, 0]);
+    expect(view("b4")).toEqual(["B42 3BCD", 2, 2]);
+  });
+  it("salta el espacio y desaparece al completarse", () => {
+    expect(view("b45")).toEqual(["B45 3BCD", 3, 4]);
+    expect(view("b456xyz")).toEqual(["B45 6XYZ", 8, null]);
+  });
+  it("cambia el ejemplo si empieza con número", () => {
+    expect(view("9")).toEqual(["923 ABC", 1, 1]);
+    expect(view("987qrs")).toEqual(["987 QRS", 7, null]);
+  });
+});
+
+describe("encuadre del mapa", () => {
+  it.each([343, 992])("a %i px entran el pin a la izquierda y el cruce a la derecha", (width) => {
+    const view = mapView(width);
+    const cross = project(SHOP.landmark.location, view.zoom);
+    const center = project(view.center, view.zoom);
+    expect(view.pin.x).toBeLessThan(0);
+    expect(view.pin.x).toBeGreaterThan(-width / 2 + 24);
+    // Queda margen a la derecha del cruce para leer "Av. San Martín".
+    expect(cross.x - center.x).toBeGreaterThan(view.pin.x);
+    expect(cross.x - center.x).toBeLessThan(width / 2 - 50);
   });
 });

@@ -12,7 +12,7 @@ const firstName = (name: string) => name.split(" ")[0] ?? name;
 function status(days: number, date: string): ClientRow["status"] {
   if (days < 0) return { text: `Vencido el ${formatDate(date)}`, tone: "late" };
   const when = days === 0 ? "hoy" : days === 1 ? "mañana" : `en ${days} días`;
-  return { text: `Vence ${when} · ${formatDate(date)}`, tone: days <= 14 ? "soon" : "ok" };
+  return { text: `Vence ${when} (${formatDate(date)})`, tone: days <= 14 ? "soon" : "ok" };
 }
 
 export default async function ClientsTab() {

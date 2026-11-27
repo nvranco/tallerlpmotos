@@ -1,12 +1,11 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db, schema } from "@/db";
-import { grantOwnerAccess, hasOwnerAccess } from "@/lib/auth";
+import { grantOwnerAccess } from "@/lib/auth";
 import type { FormState } from "@/lib/form-state";
 import { normalizePlate } from "@/lib/plate";
 import { clientIp, consumeAttempt, WINDOW_MINUTES } from "@/lib/rate-limit";
@@ -54,14 +53,4 @@ export async function verifyOwner(
 
   await grantOwnerAccess(moto.id, registered);
   redirect(`/moto/${plate}`);
-}
-
-export async function setSubscription(rawPlate: string, enabled: boolean): Promise<void> {
-  const moto = await findMoto(normalizePlate(rawPlate));
-  if (!moto || !(await hasOwnerAccess(moto.id, moto.client.email))) return;
-  await db()
-    .update(schema.clients)
-    .set({ emailOptOut: !enabled })
-    .where(eq(schema.clients.id, moto.clientId));
-  revalidatePath(`/moto/${moto.plate}`);
 }

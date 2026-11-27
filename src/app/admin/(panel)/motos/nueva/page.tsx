@@ -9,15 +9,21 @@ export const metadata: Metadata = { title: "Nueva moto" };
 export default async function NewMoto({
   searchParams,
 }: {
-  searchParams: Promise<{ cliente?: string }>;
+  searchParams: Promise<{ cliente?: string; trabajo?: string }>;
 }) {
   await requireAdmin();
-  const { cliente } = await searchParams;
+  const { cliente, trabajo } = await searchParams;
+  // Alta desde "Nuevo trabajo": al guardar se sigue con el trabajo.
+  const thenJob = trabajo === "1";
   const clients = await listClients();
   return (
     <div className="mx-auto max-w-lg">
-      <PageHeader title="Nueva moto" back="/admin/motos" backLabel="Motos" />
-      <MotoForm clients={clients} defaultClientId={Number(cliente) || 0} />
+      <PageHeader
+        title="Nueva moto"
+        back={thenJob ? "/admin/trabajos/nuevo" : "/admin/motos"}
+        backLabel={thenJob ? "Elegir moto" : "Motos"}
+      />
+      <MotoForm clients={clients} defaultClientId={Number(cliente) || 0} thenJob={thenJob} />
     </div>
   );
 }

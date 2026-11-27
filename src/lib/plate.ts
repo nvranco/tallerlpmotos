@@ -23,13 +23,50 @@ export function isValidPlate(input: string): boolean {
   return PLATE_PATTERNS.some((pattern) => pattern.test(plate));
 }
 
-/** "A123BCD" → "A123 BCD", "123ABC" → "123 ABC". */
+/**
+ * Como se lee en la chapa de moto: tres caracteres y después el resto
+ * ("A123BCD" → "A12 3BCD", "123ABC" → "123 ABC"). Sirve también mientras se tipea.
+ */
 export function formatPlate(input: string): string {
   const plate = normalizePlate(input);
-  if (/^[A-Z]\d{3}[A-Z]{3}$/.test(plate)) return `${plate.slice(0, 4)} ${plate.slice(4)}`;
-  if (/^[A-Z]{2}\d{3}[A-Z]{2}$/.test(plate)) {
+  // Auto Mercosur (AB 123 CD), por si entra algo que no es moto.
+  if (/^[A-Z]{2}[0-9]{3}[A-Z]{2}$/.test(plate)) {
     return `${plate.slice(0, 2)} ${plate.slice(2, 5)} ${plate.slice(5)}`;
   }
-  if (plate.length === 6) return `${plate.slice(0, 3)} ${plate.slice(3)}`;
-  return plate;
+  return plate.length > 3 ? `${plate.slice(0, 3)} ${plate.slice(3)}` : plate;
+}
+
+/**
+ * En el buscador del taller se escriben nombres, teléfonos o patentes: solo cuando lo
+ * tipeado arranca como una patente se pasa a mayúsculas y se separa como la chapa.
+ */
+export function formatSearchQuery(input: string): string {
+  const compact = input.replace(/ /g, "");
+  const looksLikePlate =
+    /^[a-z][0-9][a-z0-9]{0,5}$/i.test(compact) || /^[0-9]{3}[a-z]{1,3}$/i.test(compact);
+  return looksLikePlate ? formatPlate(compact) : input;
+}
+
+export interface MaskCell {
+  char: string;
+  /** false = todavía es parte del ejemplo de fondo. */
+  typed: boolean;
+}
+
+/**
+ * Campo de patente como máscara: el ejemplo queda de fondo y cada letra tipeada lo va
+ * reemplazando de izquierda a derecha. `caret` es la próxima posición a completar.
+ */
+export function plateMask(input: string): { cells: MaskCell[]; caret: number | null } {
+  const typed = formatPlate(input);
+  // Si empieza con número es el formato anterior.
+  const sample = /^[0-9]/.test(typed) ? "123 ABC" : "A12 3BCD";
+  const length = Math.max(sample.length, typed.length);
+  const cells = Array.from({ length }, (_, i) => ({
+    char: typed[i] ?? sample[i] ?? "",
+    typed: i < typed.length,
+  }));
+  let caret = typed.length;
+  if (cells[caret]?.char === " ") caret += 1;
+  return { cells, caret: normalizePlate(input).length < 7 && caret < length ? caret : null };
 }

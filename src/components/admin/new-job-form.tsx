@@ -42,23 +42,10 @@ export function NewJobForm({
       </div>
       {templates.length > 0 && (
         <fieldset>
-          <legend className="label-caps mb-2 text-muted">Sumar plantillas</legend>
-          <div className="flex flex-col gap-2">
-            {templates.map((t) => (
-              <label
-                key={t.id}
-                className="flex min-h-13 cursor-pointer items-center gap-3 rounded-md border border-line px-3.5 has-checked:border-accent has-checked:bg-accent/15"
-              >
-                <input
-                  type="checkbox"
-                  name="template"
-                  value={t.id}
-                  className="size-5 accent-accent"
-                />
-                <span className="flex-1">{t.name}</span>
-              </label>
-            ))}
-          </div>
+          <legend className="label-caps mb-1 text-muted">Sumar plantillas</legend>
+          {templates.map((t) => (
+            <Checkbox key={t.id} name="template" value={t.id} label={t.name} />
+          ))}
         </fieldset>
       )}
       <Checkbox name="isService" label="Es un service (programa el próximo en un año)" />

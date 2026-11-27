@@ -6,6 +6,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import potrace from "potrace";
 import sharp from "sharp";
+import { WHATSAPP_PATH } from "../src/components/brand/whatsapp-path";
 
 const SOURCE = "assets/brand/lp-original.png";
 /** Recorte del dibujo de la moto (deja afuera el texto "LPMOTOS" de la esquina). */
@@ -61,22 +62,27 @@ async function main() {
       .png()
       .toBuffer();
 
-  /** Lienzo negro con la moto blanca centrada: favicon, íconos, OG y mails. */
-  async function onBlack(file: string, w: number, h: number, bikeWidth: number) {
-    await sharp({ create: { width: w, height: h, channels: 3, background: "#000000" } })
+  /** Lienzo liso (negro por defecto) con la moto blanca centrada: favicon, íconos, OG y mails. */
+  async function onSolid(file: string, w: number, h: number, bikeWidth: number, bg = "#000000") {
+    await sharp({ create: { width: w, height: h, channels: 3, background: bg } })
       .composite([{ input: await whiteBike(bikeWidth), gravity: "centre" }])
       .png()
       .toFile(file);
   }
 
-  await onBlack("src/app/icon.png", 256, 256, 236);
-  await onBlack("src/app/apple-icon.png", 180, 180, 156);
-  await onBlack("public/brand/icon-192.png", 192, 192, 168);
-  await onBlack("public/brand/icon-512.png", 512, 512, 448);
+  await onSolid("src/app/icon.png", 256, 256, 236);
+  await onSolid("src/app/apple-icon.png", 180, 180, 156);
+  await onSolid("public/brand/icon-192.png", 192, 192, 168);
+  await onSolid("public/brand/icon-512.png", 512, 512, 448);
   // Maskable: el dibujo queda dentro del círculo seguro (80%).
-  await onBlack("public/brand/icon-maskable-512.png", 512, 512, 340);
-  await onBlack("public/brand/email-logo.png", 480, 280, 440);
-  await onBlack("src/app/opengraph-image.png", 1200, 630, 820);
+  await onSolid("public/brand/icon-maskable-512.png", 512, 512, 340);
+  await onSolid("public/brand/email-logo.png", 480, 280, 440);
+  await onSolid("src/app/opengraph-image.png", 1200, 630, 820);
+  await onSolid("public/brand/email-logo-footer.png", 168, 98, 168, "#1c1c1e");
+
+  // Los clientes de correo no muestran SVG: el ícono de WhatsApp va como imagen.
+  const whatsapp = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="72" height="72"><path fill="#1da851" d="${WHATSAPP_PATH}"/></svg>`;
+  await sharp(Buffer.from(whatsapp)).png().toFile("public/brand/email-whatsapp.png");
 
   console.log("Assets de marca generados.");
 }

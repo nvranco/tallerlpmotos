@@ -19,7 +19,7 @@ pnpm db:seed           # datos ficticios de demo
 pnpm dev               # http://localhost:3000
 ```
 
-Al panel se entra por `/admin/acceso/<ADMIN_TOKEN>`; el valor local está en `src/lib/env.ts`.
+Al panel se entra por `/admin/acceso/<ADMIN_TOKEN>`. En local, `pnpm admin:link` lo abre.
 Las patentes y mails de prueba están en `scripts/seed-data.ts`.
 
 ## Comandos

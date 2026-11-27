@@ -1,5 +1,5 @@
 import { Text } from "react-email";
-import { Cta, Title } from "./blocks";
+import { Cta, Title, WhatsAppCta } from "./blocks";
 import { EmailLayout, type LayoutProps } from "./EmailLayout";
 import { sample } from "./sample";
 import { text } from "./theme";
@@ -20,7 +20,13 @@ export default function News({ title, paragraphs, cta, ...layout }: NewsProps) {
           {paragraph}
         </Text>
       ))}
-      {cta && <Cta href={cta.href}>{cta.label}</Cta>}
+      {cta?.href.startsWith("https://wa.me/") ? (
+        <WhatsAppCta href={cta.href} baseUrl={layout.baseUrl}>
+          {cta.label}
+        </WhatsAppCta>
+      ) : (
+        cta && <Cta href={cta.href}>{cta.label}</Cta>
+      )}
     </EmailLayout>
   );
 }

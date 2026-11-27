@@ -66,7 +66,9 @@ export async function createMoto(_prev: FormState, formData: FormData): Promise<
 
   after(() => sendWelcome(id));
   revalidatePath("/admin", "layout");
-  redirect(`/admin/motos/${id}`);
+  redirect(
+    formData.get("next") === "trabajo" ? `/admin/trabajos/nuevo?moto=${id}` : `/admin/motos/${id}`,
+  );
 }
 
 export async function updateMoto(

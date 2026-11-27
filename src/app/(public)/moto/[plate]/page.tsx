@@ -1,16 +1,18 @@
 import { and, desc, eq, ne } from "drizzle-orm";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { BikePhoto } from "@/components/public/bike-photo";
 import { Footer } from "@/components/public/footer";
 import { PublicHeader } from "@/components/public/header";
-import { MotoHeader, NextService, PlateNotFound } from "@/components/public/moto-parts";
-import { SubscribeToggle } from "@/components/public/subscribe-toggle";
+import { MotoHeader, PlateNotFound } from "@/components/public/moto-parts";
+import { StepScreen } from "@/components/public/step-screen";
 import { Timeline } from "@/components/public/timeline";
 import { VerifyForm } from "@/components/public/verify-form";
 import { db, schema } from "@/db";
 import type { Client, Motorcycle } from "@/db/schema";
 import { hasOwnerAccess, isAdmin } from "@/lib/auth";
+import { brandName } from "@/lib/brands";
+import { pickCover } from "@/lib/photos";
 import { formatPlate, isValidPlate, normalizePlate } from "@/lib/plate";
 
 type Props = { params: Promise<{ plate: string }> };
@@ -32,33 +34,34 @@ export default async function MotoPage({ params }: Props) {
       })
     : undefined;
 
+  const admin = moto ? await isAdmin() : false;
+  const owner = moto ? await hasOwnerAccess(moto.id, moto.client.email) : false;
+
   return (
     <>
-      <PublicHeader />
-      <main className="mx-auto w-full max-w-2xl px-4 py-6">
-        {moto ? <Content moto={moto} /> : <PlateNotFound plate={plate} />}
-      </main>
+      {/* Con sesión del taller, "volver" lleva a la ficha en el panel. */}
+      <PublicHeader
+        back={moto && admin ? { href: `/admin/motos/${moto.id}`, label: "Volver" } : undefined}
+      />
+      {moto && !admin && !owner ? (
+        <StepScreen
+          current={2}
+          title="¿Cuál es tu mail?"
+          subtitle="Indicá el mail que dejaste para proteger los datos de tu moto."
+        >
+          <VerifyForm plate={moto.plate} />
+        </StepScreen>
+      ) : (
+        <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6">
+          {moto ? <History moto={moto} /> : <PlateNotFound plate={plate} />}
+        </main>
+      )}
       <Footer />
     </>
   );
 }
 
-async function Content({ moto }: { moto: Motorcycle & { client: Client } }) {
-  const admin = await isAdmin();
-  const owner = await hasOwnerAccess(moto.id, moto.client.email);
-
-  if (!admin && !owner) {
-    return (
-      <section className="mx-auto max-w-md overflow-hidden rounded-md bg-surface">
-        <p className="label-caps flex items-center justify-between bg-strip px-4 py-3 text-black">
-          <span>Moto encontrada</span>
-          <span>{formatPlate(moto.plate)}</span>
-        </p>
-        <VerifyForm plate={moto.plate} />
-      </section>
-    );
-  }
-
+async function History({ moto }: { moto: Motorcycle }) {
   const jobs = await db().query.jobs.findMany({
     where: and(eq(schema.jobs.motorcycleId, moto.id), ne(schema.jobs.status, "en_taller")),
     orderBy: [desc(schema.jobs.finishedAt), desc(schema.jobs.id)],
@@ -68,22 +71,13 @@ async function Content({ moto }: { moto: Motorcycle & { client: Client } }) {
     },
   });
 
+  // Solo fotos de trabajos finalizados: son las que el dueño puede ver.
+  const cover = pickCover(jobs.flatMap((job) => job.photos));
+
   return (
-    <div className="flex flex-col gap-6">
-      {admin && !owner && (
-        <Link href={`/admin/motos/${moto.id}`} className="text-sm text-accent-text underline">
-          Vista del taller: volver al panel
-        </Link>
-      )}
+    <div className="flex flex-1 flex-col gap-6">
       <MotoHeader moto={moto} />
-      <NextService moto={moto} />
-      {owner && moto.client.email && (
-        <SubscribeToggle
-          plate={moto.plate}
-          email={moto.client.email}
-          enabled={!moto.client.emailOptOut}
-        />
-      )}
+      {cover && <BikePhoto photo={cover} name={`${brandName(moto.brand)} ${moto.model}`} />}
       <section aria-label="Historial de trabajos" className="pt-2">
         {jobs.length > 0 ? (
           <Timeline jobs={jobs} />

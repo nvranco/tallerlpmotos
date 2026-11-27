@@ -4,17 +4,17 @@ import { Logo } from "@/components/brand/logo";
 import { InstagramIcon } from "@/components/icons";
 import { SHOP } from "@/lib/shop";
 
-const link = "inline-flex min-h-11 items-center gap-2 hover:text-fg [&_svg]:size-4";
+const link = "inline-flex min-h-8 items-center gap-2 hover:text-fg [&_svg]:size-4";
 
 export function Footer() {
   return (
     <footer className="mt-auto bg-[#1c1c1e] pb-safe text-sm text-muted">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4">
-        <Link href="/" className="inline-flex min-h-11 items-center">
-          <Logo className="w-16 text-fg" />
-          <span className="sr-only">{SHOP.name}: inicio</span>
+      <div className="flex items-center justify-center gap-12 px-4 py-3">
+        <Link href="/" className="flex flex-col items-center gap-1 text-fg">
+          <Logo className="w-14" />
+          <span className="title-caps leading-none">{SHOP.name}</span>
         </Link>
-        <nav className="flex items-center gap-5">
+        <nav className="flex flex-col items-start">
           <Link href="/privacidad" className={link}>
             <ShieldCheck aria-hidden />
             Privacidad

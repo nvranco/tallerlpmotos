@@ -41,10 +41,16 @@
 
   --animate-sheet: sheet-in 0.32s cubic-bezier(0.32, 0.72, 0, 1);
   --animate-fade: fade-in 0.2s ease-out;
+  --animate-caret: caret-blink 1.1s step-end infinite;
 
   @keyframes sheet-in {
     from {
       transform: translateY(100%);
+    }
+  }
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
     }
   }
   @keyframes fade-in {
@@ -115,6 +121,14 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: var(--text-xs);
+}
+
+/*
+ * Recorta la línea a la altura de las mayúsculas: así el texto queda centrado contra su
+ * ícono. Donde no se soporta (Firefox) se ve como antes.
+ */
+@utility cap-center {
+  text-box: trim-both cap alphabetic;
 }
 
 @utility title-caps {

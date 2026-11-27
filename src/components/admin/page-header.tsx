@@ -1,23 +1,25 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BrandIcon } from "@/components/brand/brand-icon";
+import { cn } from "@/lib/cn";
 
-/** Barra de navegación: volver arriba a la izquierda, título grande y acciones. */
+/** Barra de navegación: volver arriba a la izquierda y título grande, con la marca a la derecha. */
 export function PageHeader({
   title,
   back,
   backLabel,
   subtitle,
-  actions,
+  brand,
 }: {
   title: string;
   back: string;
   backLabel: string;
   subtitle?: ReactNode;
-  actions?: ReactNode;
+  brand?: string;
 }) {
   return (
-    <header className="mb-5">
+    <header className="mb-6">
       <Link
         href={back}
         className="-ml-1.5 inline-flex min-h-11 items-center pr-3 text-muted hover:text-fg"
@@ -25,33 +27,36 @@ export function PageHeader({
         <ChevronLeft className="size-6" aria-hidden />
         {backLabel}
       </Link>
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <h1 className="title-caps text-2xl break-words">{title}</h1>
-          {subtitle && <div className="text-muted">{subtitle}</div>}
+          {subtitle && <p className="text-muted">{subtitle}</p>}
         </div>
-        {actions}
+        {brand && <BrandIcon brand={brand} className="h-16 w-24 shrink-0 object-right" />}
       </div>
     </header>
   );
 }
 
-export function Panel({
+/** Bloque con título chico y una línea: separa contenido sin encerrarlo en una caja. */
+export function Section({
   title,
   aside,
   children,
+  className,
 }: {
   title: string;
   aside?: ReactNode;
   children: ReactNode;
+  className?: string;
 }) {
   return (
-    <section className="overflow-hidden rounded-md bg-surface">
-      <h2 className="label-caps flex items-center justify-between gap-3 bg-strip px-4 py-2.5 text-black">
-        <span>{title}</span>
-        {aside}
-      </h2>
-      <div className="p-4">{children}</div>
+    <section className={cn("min-w-0", className)}>
+      <div className="flex min-h-9 items-center justify-between gap-3 border-b border-line text-muted">
+        <h2 className="label-caps">{title}</h2>
+        {aside && <span className="label-caps">{aside}</span>}
+      </div>
+      <div className="pt-3">{children}</div>
     </section>
   );
 }

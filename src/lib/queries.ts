@@ -3,13 +3,14 @@ import { asc, desc } from "drizzle-orm";
 import { cache } from "react";
 import { db, schema } from "@/db";
 import type { Client, Job, Motorcycle } from "@/db/schema";
+import { pickCover } from "./photos";
 
 export interface MotoSummary extends Motorcycle {
   client: Client;
   /** Trabajo con actividad más reciente. */
   lastJob: Job | null;
   lastJobDate: string | null;
-  /** Foto más nueva de cualquier trabajo, para la miniatura. */
+  /** La foto elegida de la moto o, si no hay, la más nueva. */
   photoId: number | null;
   inShop: boolean;
 }
@@ -25,7 +26,7 @@ export const listMotos = cache(async (): Promise<MotoSummary[]> => {
   const rows = await db().query.motorcycles.findMany({
     with: {
       client: true,
-      jobs: { with: { photos: { columns: { id: true } } } },
+      jobs: { with: { photos: { columns: { id: true, isCover: true } } } },
     },
     orderBy: desc(schema.motorcycles.createdAt),
   });
@@ -33,7 +34,7 @@ export const listMotos = cache(async (): Promise<MotoSummary[]> => {
   return rows
     .map(({ jobs, ...moto }) => {
       const sorted = [...jobs].sort(byRecency);
-      const photoId = sorted.flatMap((j) => j.photos.map((p) => p.id).sort((a, b) => b - a))[0];
+      const photoId = pickCover(sorted.flatMap((j) => j.photos))?.id;
       const last = sorted[0];
       return {
         ...moto,
@@ -58,3 +59,6 @@ export const listTemplates = () =>
     .select()
     .from(schema.serviceTemplates)
     .orderBy(asc(schema.serviceTemplates.position), asc(schema.serviceTemplates.id));
+
+/** Todos los trabajos, del más reciente al más viejo. */
+export const listJobs = async () => (await db().select().from(schema.jobs)).sort(byRecency);

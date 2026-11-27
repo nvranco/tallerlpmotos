@@ -105,6 +105,8 @@ export const jobPhotos = pgTable(
     thumbKey: text("thumb_key").notNull(),
     width: integer("width").notNull(),
     height: integer("height").notNull(),
+    /** La foto que representa a la moto (como mucho una por moto). */
+    isCover: boolean("is_cover").notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [index("job_photos_job_idx").on(t.jobId)],

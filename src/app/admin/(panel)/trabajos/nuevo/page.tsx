@@ -1,10 +1,7 @@
-import { Plus } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BikePicker } from "@/components/admin/bike-picker";
 import { NewJobForm } from "@/components/admin/new-job-form";
 import { PageHeader } from "@/components/admin/page-header";
-import { buttonClass } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth";
 import { brandName } from "@/lib/brands";
 import { todayIso } from "@/lib/dates";
@@ -26,14 +23,8 @@ export default async function NewJob({
   if (!moto) {
     return (
       <div className="mx-auto max-w-lg">
-        <PageHeader title="Nuevo trabajo" back="/admin/motos" backLabel="Motos" />
-        <Link
-          href="/admin/motos/nueva"
-          className={`${buttonClass({ variant: "outline", size: "lg" })} mb-4`}
-        >
-          <Plus aria-hidden />
-          Es una moto nueva
-        </Link>
+        <PageHeader title="Nuevo trabajo" back="/admin/trabajos" backLabel="Trabajos" />
+        <p className="mb-3 text-muted">Elegí la moto.</p>
         <BikePicker
           bikes={motos.map((m) => ({
             id: m.id,

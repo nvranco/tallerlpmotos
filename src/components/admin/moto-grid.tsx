@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatPlate } from "@/lib/plate";
 import { matches } from "@/lib/search";
+import { ListToolbar } from "./list-toolbar";
 import { MotoThumb } from "./moto-thumb";
-import { SearchField } from "./search";
 
 export interface MotoCard {
   id: number;
@@ -68,8 +68,8 @@ export function MotoGrid({ motos }: { motos: MotoCard[] }) {
   const [query, setQuery] = useState("");
   const visible = motos.filter((m) => matches(query, [m.name, m.plate, m.client, m.jobTitle]));
   return (
-    <div className="flex flex-col gap-4">
-      <SearchField value={query} onChange={setQuery} placeholder="Patente, modelo o cliente" />
+    <div className="flex flex-col gap-6">
+      <ListToolbar value={query} onChange={setQuery} placeholder="Patente, modelo o cliente" />
       {visible.length > 0 ? (
         <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-5">
           {visible.map((moto) => (
@@ -79,8 +79,8 @@ export function MotoGrid({ motos }: { motos: MotoCard[] }) {
           ))}
         </ul>
       ) : (
-        <p className="rounded-md border border-line p-6 text-center text-muted">
-          {query ? "Sin resultados." : "Todavía no hay motos. Cargá la primera con el botón +."}
+        <p className="py-6 text-center text-muted">
+          {query ? "Sin resultados." : "Todavía no hay motos."}
         </p>
       )}
     </div>

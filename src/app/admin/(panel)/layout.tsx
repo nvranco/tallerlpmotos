@@ -10,16 +10,19 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-line bg-black/85 pt-safe backdrop-blur-lg">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between pr-2 pl-4">
-          <Link href="/admin" className="flex min-h-11 items-center gap-3">
-            <Logo className="w-16" />
-            <span className="title-caps md:max-lg:hidden">Taller LP</span>
-          </Link>
+        <div className="relative mx-auto flex h-16 max-w-5xl items-center px-2">
           <AdminMenu />
+          <Link
+            href="/admin"
+            className="absolute left-1/2 flex min-h-11 -translate-x-1/2 items-center"
+          >
+            <Logo className="w-16" />
+            <span className="sr-only">Taller LP: inicio</span>
+          </Link>
         </div>
       </header>
       <TabBar />
-      <main className="mx-auto w-full max-w-5xl px-4 pt-5 pb-[calc(7.5rem+env(safe-area-inset-bottom))] md:pb-16">
+      <main className="mx-auto w-full max-w-5xl px-4 pt-5 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-16">
         {children}
       </main>
     </>

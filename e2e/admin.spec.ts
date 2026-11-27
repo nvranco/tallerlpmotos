@@ -11,12 +11,18 @@ test("recorrido del taller: alta, trabajo, fotos y entrega", async ({ page, brow
   await page.goto(`/admin/acceso/${E2E_ENV.ADMIN_TOKEN}`);
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: /Próximos services/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "WhatsApp a Julián Prueba" }).first()).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Contactar a Julián Prueba por WhatsApp" }).first(),
+  ).toBeVisible();
   await shot(page, "10-clientes");
 
-  await page.getByRole("button", { name: "Agregar" }).click();
-  await shot(page, "11-agregar");
-  await page.getByRole("link", { name: /Nueva moto/ }).click();
+  // Desde cualquier listado: nuevo trabajo, y si la moto no está se crea ahí mismo.
+  await page.getByRole("link", { name: "Nuevo trabajo" }).click();
+  await shot(page, "11-elegir-moto");
+  await page.getByRole("link", { name: "Crear moto nueva" }).click();
+  // Si se escribe antes de que la página termine de cargar, el campo controlado se vacía.
+  await page.waitForURL("**/admin/motos/nueva**");
+  await page.waitForLoadState("networkidle");
   await page.getByLabel("Patente").fill(PLATE);
   await page.getByLabel("Marca").selectOption("zanella");
   await page.getByLabel("Modelo").fill("ZB 110");
@@ -25,9 +31,8 @@ test("recorrido del taller: alta, trabajo, fotos y entrega", async ({ page, brow
   await page.getByLabel("Mail").fill(EMAIL);
   await shot(page, "12-nueva-moto");
   await page.getByRole("button", { name: "Cargar moto" }).click();
-  await expect(page.getByRole("heading", { name: "ZB 110" })).toBeVisible();
-
-  await page.getByRole("link", { name: "Nuevo trabajo" }).click();
+  // Al guardar sigue derecho con el trabajo de esa moto.
+  await expect(page.getByText(/Zanella ZB 110/)).toBeVisible();
   await page.getByLabel("Qué hay que hacer").fill("Service de prueba");
   await page.getByLabel("Kilometraje").fill("12.500");
   await page.getByText("Service opción 1").click();
@@ -43,6 +48,10 @@ test("recorrido del taller: alta, trabajo, fotos y entrega", async ({ page, brow
     .getByLabel("Galería")
     .setInputFiles({ name: "moto.jpg", mimeType: "image/jpeg", buffer: photo });
   await expect(page.getByRole("button", { name: /Ampliar foto 1 de 1/ })).toBeVisible();
+
+  const star = page.getByRole("button", { name: "Usar como foto de la moto" });
+  await star.click();
+  await expect(star).toHaveAttribute("aria-pressed", "true");
 
   await page.getByLabel("Comentario para el cliente").fill("Quedó impecable.");
   await page.getByRole("button", { name: "Publicar comentario" }).click();
@@ -69,6 +78,7 @@ test("recorrido del taller: alta, trabajo, fotos y entrega", async ({ page, brow
   await verify(owner, PLATE, EMAIL);
   await expect(owner.getByText("Quedó impecable.")).toBeVisible();
   await expect(owner.getByText("Cambio de aceite de motor")).toBeVisible();
+  await expect(owner.getByRole("button", { name: /Ampliar foto de la moto/ })).toBeVisible();
   const image = owner.getByRole("button", { name: /Ampliar foto 1/ }).locator("img");
   await image.scrollIntoViewIfNeeded();
   await expect
@@ -82,17 +92,21 @@ test("recorrido del taller: alta, trabajo, fotos y entrega", async ({ page, brow
   await page.setViewportSize({ width: 1366, height: 850 });
   await page.goto("/admin");
   await shot(page, "18-clientes-escritorio");
-  // La barra flotante no pisa el logo ni el menú.
-  const nav = await page.getByRole("navigation", { name: "Secciones" }).boundingBox();
+  // En la barra superior: menú, logo al centro y secciones, sin pisarse.
+  const nav = await page.getByRole("navigation", { name: "Secciones" }).locator("ul").boundingBox();
   const home = await page.getByRole("link", { name: "Taller LP" }).boundingBox();
   const menu = await page.getByRole("button", { name: "Más opciones" }).boundingBox();
+  expect(home?.x ?? 0).toBeGreaterThan((menu?.x ?? 0) + (menu?.width ?? 0));
   expect(nav?.x ?? 0).toBeGreaterThan((home?.x ?? 0) + (home?.width ?? 0));
-  expect((nav?.x ?? 0) + (nav?.width ?? 0)).toBeLessThan(menu?.x ?? 0);
   await page.setViewportSize({ width: 800, height: 900 });
   await shot(page, "20-clientes-tablet");
   await page.setViewportSize({ width: 1366, height: 850 });
   await page.goto("/admin/motos");
   await shot(page, "19-motos-escritorio");
+  await page.getByRole("link", { name: "Trabajos", exact: true }).click();
+  await expect(page.getByRole("link", { name: /Service de prueba/ })).toBeVisible();
+  await shot(page, "21-trabajos-escritorio");
+  await page.getByRole("link", { name: "Motos", exact: true }).click();
 
   // Borrado con confirmación.
   await page.getByRole("link", { name: /ZB 110/ }).click();

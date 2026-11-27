@@ -21,11 +21,14 @@ export function Gallery({
   label,
   actions,
   className,
+  large = false,
 }: {
   photos: GalleryPhoto[];
   label: string;
   actions?: Record<number, ReactNode>;
   className?: string;
+  /** Una sola foto a todo el ancho. */
+  large?: boolean;
 }) {
   const [index, setIndex] = useState<number | null>(null);
   const current = index === null ? undefined : photos[index];
@@ -36,20 +39,33 @@ export function Gallery({
 
   return (
     <>
-      <ul className={cn("grid grid-cols-3 gap-1.5 sm:grid-cols-4", className)}>
+      <ul
+        className={cn(
+          "grid gap-1.5",
+          large ? "grid-cols-1" : "grid-cols-3 sm:grid-cols-4",
+          className,
+        )}
+      >
         {photos.map((photo, i) => (
           <li key={photo.id} className="relative">
             <button
               type="button"
               onClick={() => setIndex(i)}
-              className="block aspect-4/3 w-full overflow-hidden rounded-sm bg-surface-2"
-              aria-label={`Ampliar foto ${i + 1} de ${photos.length}: ${label}`}
+              className={cn(
+                "block w-full overflow-hidden bg-surface-2",
+                large ? "aspect-16/10 rounded-md" : "aspect-4/3 rounded-sm",
+              )}
+              aria-label={
+                large
+                  ? `Ampliar foto de la moto: ${label}`
+                  : `Ampliar foto ${i + 1} de ${photos.length}: ${label}`
+              }
             >
               <img
-                src={photoUrl(photo.id, "thumb")}
+                src={photoUrl(photo.id, large ? "full" : "thumb")}
                 alt=""
-                loading="lazy"
-                className="size-full object-cover transition-transform duration-300 hover:scale-105"
+                loading={large ? "eager" : "lazy"}
+                className="size-full object-cover"
               />
             </button>
             {actions?.[photo.id]}

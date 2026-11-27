@@ -8,17 +8,19 @@ import { SubmitButton } from "@/components/ui/submit";
 import type { Motorcycle } from "@/db/schema";
 import { BRANDS } from "@/lib/brands";
 import { emptyState } from "@/lib/form-state";
-import { normalizePlate } from "@/lib/plate";
+import { formatPlate } from "@/lib/plate";
 import { ClientFields } from "./client-fields";
 
 export function MotoForm({
   moto,
   clients,
   defaultClientId = 0,
+  thenJob = false,
 }: {
   moto?: Motorcycle;
   clients: { id: number; name: string }[];
   defaultClientId?: number;
+  thenJob?: boolean;
 }) {
   const [state, action, pending] = useActionState(
     moto ? updateMoto.bind(null, moto.id) : createMoto,
@@ -26,12 +28,14 @@ export function MotoForm({
   );
   const [brand, setBrand] = useState<string>(moto?.brand ?? "");
   const [clientId, setClientId] = useState(moto?.clientId ?? defaultClientId);
+  const [plate, setPlate] = useState(() => formatPlate(moto?.plate ?? ""));
 
-  const value = (key: "plate" | "model" | "year" | "color" | "nextServiceDate") =>
+  const value = (key: "model" | "year" | "color" | "nextServiceDate") =>
     state.values?.[key] ?? moto?.[key] ?? "";
 
   return (
     <form action={action} className="flex flex-col gap-4">
+      {thenJob && <input type="hidden" name="next" value="trabajo" />}
       <fieldset className="flex flex-col gap-4">
         <legend className="label-caps mb-3 text-accent-text">Moto</legend>
         <Field label="Patente" error={state.fields?.plate}>
@@ -41,13 +45,12 @@ export function MotoForm({
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
-            placeholder="A123BCD"
+            placeholder="A12 3BCD"
             maxLength={9}
             className="uppercase tracking-[0.12em]"
-            defaultValue={value("plate")}
-            onBlur={(e) => {
-              e.target.value = normalizePlate(e.target.value);
-            }}
+            value={plate}
+            // Solo letras y números, en mayúsculas y separados como en la chapa.
+            onChange={(e) => setPlate(formatPlate(e.target.value))}
           />
         </Field>
         <div className="flex items-end gap-3">
@@ -63,9 +66,7 @@ export function MotoForm({
               ))}
             </Select>
           </Field>
-          <span className="grid h-12 w-20 place-items-center rounded-md border border-line">
-            {brand && <BrandIcon brand={brand} />}
-          </span>
+          {brand && <BrandIcon brand={brand} className="h-12 w-20 shrink-0" />}
         </div>
         <Field label="Modelo" error={state.fields?.model}>
           <Input name="model" required placeholder="CG 150 Titan" defaultValue={value("model")} />

@@ -16,5 +16,5 @@ export async function shot(page: Page, name: string) {
 export async function verify(page: Page, plate: string, email: string) {
   await page.goto(`/moto/${plate}`);
   await page.getByLabel("Tu mail").fill(email);
-  await page.getByRole("button", { name: "Ver historial" }).click();
+  await page.getByRole("button", { name: "Mi moto" }).click();
 }

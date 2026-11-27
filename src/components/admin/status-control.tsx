@@ -11,7 +11,7 @@ export function StatusControl({ jobId, status }: { jobId: number; status: JobSta
   const [optimistic, setOptimistic] = useOptimistic(status);
   const [pending, startTransition] = useTransition();
   return (
-    <fieldset aria-busy={pending} className="grid grid-cols-3 gap-1 rounded-md bg-surface-2 p-1">
+    <fieldset aria-busy={pending} className="grid max-w-md grid-cols-3 gap-1">
       <legend className="sr-only">Estado del trabajo</legend>
       {(Object.keys(STATUS_LABEL) as JobStatus[]).map((value) => (
         <button
@@ -25,7 +25,7 @@ export function StatusControl({ jobId, status }: { jobId: number; status: JobSta
             })
           }
           className={cn(
-            "label-caps min-h-11 rounded-sm px-1 transition-colors",
+            "label-caps min-h-11 rounded-md px-1 transition-colors",
             optimistic === value ? "bg-accent text-white" : "text-muted hover:text-fg",
           )}
         >

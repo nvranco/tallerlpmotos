@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { after } from "next/server";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
@@ -68,6 +68,24 @@ export async function uploadPhoto(jobId: number, formData: FormData): Promise<Fo
   }
   await touch(jobId);
   return { ok: "Foto guardada." };
+}
+
+/** Marca la foto que representa a la moto: la que se ve en grande y en las listas. */
+export async function setCoverPhoto(jobId: number, photoId: number): Promise<void> {
+  await requireAdmin();
+  const job = await findJob(jobId);
+  const ofSameBike = db()
+    .select({ id: jobs.id })
+    .from(jobs)
+    .where(eq(jobs.motorcycleId, job.motorcycleId));
+  await db().transaction(async (tx) => {
+    await tx.update(jobPhotos).set({ isCover: false }).where(inArray(jobPhotos.jobId, ofSameBike));
+    await tx
+      .update(jobPhotos)
+      .set({ isCover: true })
+      .where(and(eq(jobPhotos.id, photoId), eq(jobPhotos.jobId, jobId)));
+  });
+  await touch(jobId);
 }
 
 export async function deletePhoto(jobId: number, photoId: number): Promise<void> {

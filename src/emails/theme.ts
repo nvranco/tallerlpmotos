@@ -7,7 +7,10 @@ export const color = {
   muted: "#aeaeb2",
   faint: "#929297",
   accent: "#c4000f",
-  strip: "#ececec",
+  /** Gris del pie, igual al de la web. */
+  footer: "#1c1c1e",
+  /** Banda de la chapa. */
+  plate: "#0a3a82",
 };
 
 export const font = "Questrial, 'Helvetica Neue', Helvetica, Arial, sans-serif";

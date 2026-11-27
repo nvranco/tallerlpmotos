@@ -1,13 +1,21 @@
-import { Plus, Trash2 } from "lucide-react";
-import { applyTemplate, deleteNote, deletePhoto } from "@/app/admin/_actions/job-content";
+import { Plus, Star, Trash2 } from "lucide-react";
+import {
+  applyTemplate,
+  deleteNote,
+  deletePhoto,
+  setCoverPhoto,
+} from "@/app/admin/_actions/job-content";
 import { Gallery } from "@/components/gallery";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/ui/confirm";
 import { SubmitButton } from "@/components/ui/submit";
 import type { Job, JobNote, JobPhoto, ServiceTemplate } from "@/db/schema";
 import { NoteForm } from "./note-form";
-import { Panel } from "./page-header";
+import { Section } from "./page-header";
 import { PhotoUploader } from "./photo-uploader";
+
+/** Círculo chico sobre la foto; el botón que lo contiene mantiene los 44px para el dedo. */
+const chip = "grid size-7 place-items-center rounded-full bg-black/65";
 
 export function TemplatesPanel({
   jobId,
@@ -18,25 +26,25 @@ export function TemplatesPanel({
 }) {
   if (templates.length === 0) return null;
   return (
-    <Panel title="Plantillas">
+    <Section title="Plantillas">
       <p className="mb-3 text-sm text-muted">Suma la lista de tareas al resumen del trabajo.</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col items-start">
         {templates.map((t) => (
           <form key={t.id} action={applyTemplate.bind(null, jobId, t.id)}>
-            <SubmitButton variant="outline">
-              <Plus aria-hidden />
-              {t.name}
+            <SubmitButton variant="ghost" className="-ml-3 px-3 text-fg">
+              <Plus className="text-accent-text" aria-hidden />
+              <span className="cap-center">{t.name}</span>
             </SubmitButton>
           </form>
         ))}
       </div>
-    </Panel>
+    </Section>
   );
 }
 
 export function NotesPanel({ jobId, notes }: { jobId: number; notes: JobNote[] }) {
   return (
-    <Panel title="Comentarios" aside={<span>{notes.length}</span>}>
+    <Section title="Comentarios" aside={notes.length}>
       {notes.length > 0 && (
         <ul className="mb-4 flex flex-col gap-3">
           {notes.map((note) => (
@@ -58,7 +66,7 @@ export function NotesPanel({ jobId, notes }: { jobId: number; notes: JobNote[] }
         </ul>
       )}
       <NoteForm jobId={jobId} />
-    </Panel>
+    </Section>
   );
 }
 
@@ -66,29 +74,48 @@ export function PhotosPanel({ job, photos }: { job: Job; photos: JobPhoto[] }) {
   const actions = Object.fromEntries(
     photos.map((photo) => [
       photo.id,
-      <div key={photo.id} className="absolute top-0 right-0">
-        <ConfirmAction
-          title="Borrar foto"
-          description="La foto se elimina definitivamente."
-          confirmLabel="Borrar"
-          action={deletePhoto.bind(null, job.id, photo.id)}
-          trigger={
-            <button
-              type="button"
-              aria-label="Borrar foto"
-              className="grid size-11 place-items-center rounded-bl-md bg-black/70"
-            >
-              <Trash2 className="size-4" aria-hidden />
-            </button>
-          }
-        />
+      <div key={photo.id}>
+        <form action={setCoverPhoto.bind(null, job.id, photo.id)} className="absolute top-0 left-0">
+          <button
+            type="submit"
+            aria-pressed={photo.isCover}
+            aria-label="Usar como foto de la moto"
+            className="grid size-11 place-items-center aria-pressed:text-[#ffd60a] aria-pressed:[&_svg]:fill-current"
+          >
+            <span className={chip}>
+              <Star className="size-4" aria-hidden />
+            </span>
+          </button>
+        </form>
+        <div className="absolute top-0 right-0">
+          <ConfirmAction
+            title="Borrar foto"
+            description="La foto se elimina definitivamente."
+            confirmLabel="Borrar"
+            action={deletePhoto.bind(null, job.id, photo.id)}
+            trigger={
+              <button
+                type="button"
+                aria-label="Borrar foto"
+                className="grid size-11 place-items-center"
+              >
+                <span className={chip}>
+                  <Trash2 className="size-4" aria-hidden />
+                </span>
+              </button>
+            }
+          />
+        </div>
       </div>,
     ]),
   );
   return (
-    <Panel title="Fotos" aside={<span>{photos.length}</span>}>
+    <Section title="Fotos" aside={photos.length}>
       <Gallery photos={photos} label={job.title} actions={actions} className="mb-4" />
+      {photos.length > 0 && (
+        <p className="mb-3 text-sm text-muted">La estrella elige la foto grande de la moto.</p>
+      )}
       <PhotoUploader jobId={job.id} />
-    </Panel>
+    </Section>
   );
 }

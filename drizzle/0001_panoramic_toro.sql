@@ -1,0 +1,1 @@
+ALTER TABLE "job_photos" ADD COLUMN "is_cover" boolean DEFAULT false NOT NULL;

@@ -19,7 +19,11 @@ export function NoteForm({ jobId }: { jobId: number }) {
         />
       </Field>
       <FormMessage state={state.error ? state : {}} />
-      <SubmitButton variant="secondary" size="lg" pending={pending}>
+      <SubmitButton
+        variant="ghost"
+        className="-mr-3 self-end px-3 text-accent-text"
+        pending={pending}
+      >
         Publicar comentario
       </SubmitButton>
     </form>

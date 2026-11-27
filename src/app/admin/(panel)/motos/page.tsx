@@ -22,7 +22,7 @@ export default async function MotosTab() {
 
   return (
     <>
-      <h1 className="title-caps mb-4 text-xl">Motos</h1>
+      <h1 className="sr-only">Motos</h1>
       <MotoGrid
         motos={motos.map((m) => ({
           id: m.id,

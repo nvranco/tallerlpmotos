@@ -1,5 +1,5 @@
 import { Text } from "react-email";
-import { BikeCard, Cta, Title } from "./blocks";
+import { BikeSummary, Cta, Title } from "./blocks";
 import { EmailLayout, type LayoutProps } from "./EmailLayout";
 import { sample } from "./sample";
 import { color, text } from "./theme";
@@ -19,13 +19,13 @@ export default function Welcome({ name, bike, plate, historyUrl, ...layout }: We
         Cargamos tu moto en LP Motos. Desde ahora podés ver cada trabajo que le hacemos, con fotos y
         comentarios.
       </Text>
-      <BikeCard
+      <BikeSummary
         heading="Tu moto"
         rows={[["Entrás con", "Patente y mail"]]}
         bike={bike}
         plate={plate}
       />
-      <Cta href={historyUrl}>Ver historial</Cta>
+      <Cta href={historyUrl}>Mi moto</Cta>
       <Text style={{ ...text, fontSize: "14px", lineHeight: "21px", color: color.muted }}>
         Para que tus datos no queden públicos, la web te va a pedir el mail donde recibiste este
         mensaje. También te vamos a avisar cuando toque el próximo service.

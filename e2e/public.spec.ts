@@ -10,36 +10,31 @@ test("de la landing al historial, solo con el mail registrado", async ({ page })
   );
   await expect(page.getByRole("textbox")).toHaveCount(0);
   await shot(page, "01-landing");
-  await page.getByRole("link", { name: "Historial", exact: true }).click();
+  await page.getByRole("link", { name: "Mi moto", exact: true }).click();
   await expect(page).toHaveURL(/[/]historial$/);
   await shot(page, "01b-patente");
 
-  await page.getByRole("button", { name: "Ver historial" }).click();
+  await expect(page.getByRole("img", { name: "Paso 1 de 2" })).toBeVisible();
+  await page.getByRole("button", { name: "Buscar" }).click();
   await expect(page.getByText("Revisá la patente")).toBeVisible();
-  await page.getByLabel("Escribí la patente").fill("a001 dmo");
-  await page.getByRole("button", { name: "Ver historial" }).click();
+  await page.getByLabel("Patente").fill("a001 dmo");
+  await page.getByRole("button", { name: "Buscar" }).click();
   await expect(page).toHaveURL(/\/moto\/A001DMO$/);
-  await expect(page.getByText("Para que tus datos no queden públicos")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "¿Cuál es tu mail?" })).toBeVisible();
+  await expect(page.getByText("para proteger los datos de tu moto")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Paso 2 de 2" })).toBeVisible();
   await expect(page.getByText("Cambio de cubierta trasera")).toHaveCount(0);
   await shot(page, "02-verificacion");
 
   await page.getByLabel("Tu mail").fill("otra@example.com");
-  await page.getByRole("button", { name: "Ver historial" }).click();
+  await page.getByRole("button", { name: "Mi moto" }).click();
   await expect(page.getByText("Ese mail no coincide")).toBeVisible();
 
   await page.getByLabel("Tu mail").fill("  MARTINA@example.com ");
-  await page.getByRole("button", { name: "Ver historial" }).click();
+  await page.getByRole("button", { name: "Mi moto" }).click();
   await expect(page.getByRole("heading", { name: "Service anual" })).toBeVisible();
-  await expect(page.getByText("Próximo service", { exact: true })).toBeVisible();
   await page.waitForTimeout(800);
   await shot(page, "03-historial");
-
-  const toggle = page.getByRole("switch");
-  await expect(toggle).toBeChecked();
-  await toggle.click();
-  await expect(page.getByText("Desactivados")).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole("switch")).not.toBeChecked();
 
   // El acceso es por moto: la de otra persona sigue cerrada.
   await page.goto("/moto/A002DMO");
@@ -56,7 +51,7 @@ test("limita los intentos de verificación", async ({ page }) => {
   const error = page.getByRole("alert").filter({ hasText: /mail|intentos/ });
   for (let i = 1; i <= 6; i++) {
     await page.getByLabel("Tu mail").fill(`intento${i}@example.com`);
-    await page.getByRole("button", { name: "Ver historial" }).click();
+    await page.getByRole("button", { name: "Mi moto" }).click();
     await expect(error).toContainText(i <= 5 ? "no coincide" : "Demasiados intentos");
   }
 });

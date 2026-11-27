@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/field";
+import { formatSearchQuery } from "@/lib/plate";
 
 export function SearchField({
   value,
@@ -19,7 +20,7 @@ export function SearchField({
       <Input
         type="search"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => onChange(formatSearchQuery(e.target.value))}
         placeholder={placeholder}
         aria-label={placeholder}
         autoComplete="off"

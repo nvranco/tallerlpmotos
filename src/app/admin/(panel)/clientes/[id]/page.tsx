@@ -5,9 +5,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClientForm } from "@/components/admin/client-form";
 import { MotoThumb } from "@/components/admin/moto-thumb";
-import { PageHeader, Panel } from "@/components/admin/page-header";
-import { WhatsAppIcon } from "@/components/icons";
+import { PageHeader, Section } from "@/components/admin/page-header";
 import { buttonClass } from "@/components/ui/button";
+import { WhatsAppButton } from "@/components/whatsapp-button";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import { brandName } from "@/lib/brands";
@@ -34,20 +34,10 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
         backLabel="Clientes"
         subtitle={client.emailOptOut ? "Dado de baja de los avisos por mail" : undefined}
       />
-      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
-        <div className="flex flex-col gap-4">
-          {whatsapp && (
-            <a
-              href={whatsapp}
-              target="_blank"
-              rel="noreferrer"
-              className={buttonClass({ size: "lg" })}
-            >
-              <WhatsAppIcon />
-              WhatsApp
-            </a>
-          )}
-          <Panel title="Motos" aside={<span>{motos.length}</span>}>
+      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-8">
+          {whatsapp && <WhatsAppButton href={whatsapp} />}
+          <Section title="Motos" aside={motos.length}>
             <ul className="flex flex-col gap-3">
               {motos.map((m) => (
                 <li key={m.id}>
@@ -69,16 +59,16 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
             </ul>
             <Link
               href={`/admin/motos/nueva?cliente=${id}`}
-              className={`${buttonClass({ variant: "outline", size: "lg" })} mt-4`}
+              className={`${buttonClass({ variant: "ghost" })} mt-2 -ml-3 px-3`}
             >
               <Plus aria-hidden />
-              Agregar moto
+              <span className="cap-center">Agregar moto</span>
             </Link>
-          </Panel>
+          </Section>
         </div>
-        <Panel title="Datos">
+        <Section title="Datos">
           <ClientForm client={client} />
-        </Panel>
+        </Section>
       </div>
     </>
   );

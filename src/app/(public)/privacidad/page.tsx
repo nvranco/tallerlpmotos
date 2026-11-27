@@ -18,12 +18,9 @@ const sections: [title: string, body: string][] = [
   ],
   [
     "Quién ve tu historial",
-    "El equipo del taller y vos. En la web se accede con la patente y el mail que registraste. Usamos solo una cookie necesaria para recordar ese acceso por 30 días: sin publicidad ni seguimiento.",
+    "El equipo del taller y vos. En la web se accede con la patente y el mail que registraste. Para recordar ese acceso por 30 días usamos una cookie propia, sin publicidad ni seguimiento. El mapa de la portada usa datos de OpenStreetMap servidos por OpenFreeMap (o por Google Maps), que reciben tu dirección IP para mostrarlo.",
   ],
-  [
-    "Avisos por mail",
-    "Podés darte de baja cuando quieras desde el enlace de cualquier mail o desde la pantalla de tu historial.",
-  ],
+  ["Avisos por mail", "Podés darte de baja cuando quieras desde el enlace que trae cada mail."],
   [
     "Tus derechos",
     "Podés pedir acceder a tus datos, corregirlos o borrarlos (Ley 25.326 de Protección de Datos Personales). La Agencia de Acceso a la Información Pública, órgano de control de la ley, atiende denuncias y reclamos.",

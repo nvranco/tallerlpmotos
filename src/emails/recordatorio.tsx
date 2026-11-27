@@ -1,5 +1,5 @@
 import { Text } from "react-email";
-import { BikeCard, Cta, Title } from "./blocks";
+import { BikeSummary, Cta, Title, WhatsAppCta } from "./blocks";
 import { EmailLayout, type LayoutProps } from "./EmailLayout";
 import { sample } from "./sample";
 import { text } from "./theme";
@@ -40,11 +40,11 @@ export default function Reminder(props: ReminderProps) {
           : `Tu moto ya está en fecha de service (${dueDate}).`}{" "}
         Escribinos y coordinamos un turno.
       </Text>
-      <BikeCard heading="Próximo service" rows={rows} bike={bike} plate={plate} />
-      <Cta href={props.turnUrl}>Pedir turno por WhatsApp</Cta>
-      <Cta href={props.historyUrl} secondary>
-        Ver historial
-      </Cta>
+      <BikeSummary heading="Próximo service" rows={rows} bike={bike} plate={plate} />
+      <WhatsAppCta href={props.turnUrl} baseUrl={props.baseUrl}>
+        Pedir turno por WhatsApp
+      </WhatsAppCta>
+      <Cta href={props.historyUrl}>Mi moto</Cta>
     </EmailLayout>
   );
 }
