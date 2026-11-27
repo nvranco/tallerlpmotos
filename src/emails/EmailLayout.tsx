@@ -28,6 +28,7 @@ export function EmailLayout({
   const links: [label: string, href: string][] = [
     ["Privacidad", `${baseUrl}/privacidad`],
     ["Instagram", SHOP.instagram],
+    ["WhatsApp", `https://wa.me/${SHOP.whatsapp}`],
     ["Darme de baja", unsubscribeUrl],
   ];
   return (

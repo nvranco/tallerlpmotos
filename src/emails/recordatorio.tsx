@@ -28,7 +28,8 @@ export default function Reminder(props: ReminderProps) {
   // Los datos del último service, en una frase; cada parte aparece solo si está cargada.
   const history = [
     lastService && `El último fue el ${lastService}${lastKm ? `, con ${lastKm}` : ""}.`,
-    nextKm && `Si llegás antes a los ${nextKm}, conviene adelantarlo.`,
+    // El día del vencimiento ya no hay nada que adelantar.
+    soon && nextKm && `Si llegás antes a los ${nextKm}, conviene adelantarlo.`,
   ]
     .filter(Boolean)
     .join(" ");

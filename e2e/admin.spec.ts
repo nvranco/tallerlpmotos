@@ -20,9 +20,9 @@ test("recorrido del taller: alta, trabajo, fotos y entrega", async ({ page, brow
   await page.getByRole("link", { name: "Nuevo trabajo" }).click();
   await shot(page, "11-elegir-moto");
   await page.getByRole("link", { name: "Crear moto nueva" }).click();
-  // Si se escribe antes de que la página termine de cargar, el campo controlado se vacía.
+  // El buscador de la pantalla anterior también dice "patente": se espera el cambio.
   await page.waitForURL("**/admin/motos/nueva**");
-  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("heading", { name: "Nueva moto" })).toBeVisible();
   await page.getByLabel("Patente").fill(PLATE);
   await page.getByLabel("Marca").selectOption("zanella");
   await page.getByLabel("Modelo").fill("ZB 110");

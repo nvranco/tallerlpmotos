@@ -113,7 +113,10 @@ export function PhotosPanel({ job, photos }: { job: Job; photos: JobPhoto[] }) {
     <Section title="Fotos" aside={photos.length}>
       <Gallery photos={photos} label={job.title} actions={actions} className="mb-4" />
       {photos.length > 0 && (
-        <p className="mb-3 text-sm text-muted">La estrella elige la foto grande de la moto.</p>
+        <p className="mb-3 text-sm text-muted">
+          La estrella elige la foto grande de la moto.
+          {job.status === "en_taller" && " El cliente la ve cuando finalizás el trabajo."}
+        </p>
       )}
       <PhotoUploader jobId={job.id} />
     </Section>

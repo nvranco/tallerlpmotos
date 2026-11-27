@@ -1,6 +1,8 @@
 import { Search } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Input } from "@/components/ui/field";
 import { formatSearchQuery } from "@/lib/plate";
+import { reformatInput } from "@/lib/reformat-input";
 
 export function SearchField({
   value,
@@ -11,6 +13,13 @@ export function SearchField({
   onChange: (value: string) => void;
   placeholder: string;
 }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const report = useRef(onChange);
+  // Lo escrito antes de que cargara la página está en el campo pero todavía no filtra.
+  useEffect(() => {
+    if (ref.current?.value) report.current(formatSearchQuery(ref.current.value));
+  }, []);
+
   return (
     <div className="relative">
       <Search
@@ -18,9 +27,10 @@ export function SearchField({
         aria-hidden
       />
       <Input
+        ref={ref}
         type="search"
         value={value}
-        onChange={(e) => onChange(formatSearchQuery(e.target.value))}
+        onChange={(e) => onChange(reformatInput(e.target, formatSearchQuery))}
         placeholder={placeholder}
         aria-label={placeholder}
         autoComplete="off"

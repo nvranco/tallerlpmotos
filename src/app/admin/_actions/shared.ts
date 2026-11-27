@@ -1,10 +1,11 @@
 import "server-only";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
+import type { JobStatus } from "@/db/schema";
 
-const { jobs, serviceTemplates } = schema;
+const { jobs, jobPhotos, serviceTemplates } = schema;
 
 export async function findJob(id: number) {
   const [job] = await db().select().from(jobs).where(eq(jobs.id, id));
@@ -16,6 +17,25 @@ export async function findJob(id: number) {
 export async function touch(jobId: number) {
   await db().update(jobs).set({ updatedAt: new Date() }).where(eq(jobs.id, jobId));
   revalidatePath("/admin", "layout");
+}
+
+/**
+ * Deja una foto como portada de la moto. Si es de un trabajo abierto no se borra la que el
+ * cliente ya ve: esa se reemplaza recién cuando el trabajo se finaliza.
+ */
+export async function setBikeCover(
+  job: { motorcycleId: number; status: JobStatus },
+  photoId: number,
+) {
+  const sameBike = eq(jobs.motorcycleId, job.motorcycleId);
+  const replaced = db()
+    .select({ id: jobs.id })
+    .from(jobs)
+    .where(job.status === "en_taller" ? and(sameBike, eq(jobs.status, "en_taller")) : sameBike);
+  await db().transaction(async (tx) => {
+    await tx.update(jobPhotos).set({ isCover: false }).where(inArray(jobPhotos.jobId, replaced));
+    await tx.update(jobPhotos).set({ isCover: true }).where(eq(jobPhotos.id, photoId));
+  });
 }
 
 export async function findTemplates(ids: number[]) {

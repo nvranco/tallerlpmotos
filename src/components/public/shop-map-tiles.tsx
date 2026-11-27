@@ -8,6 +8,8 @@ import { SHOP } from "@/lib/shop";
 
 const PIN = `<svg viewBox="0 0 24 34" width="32" height="45" aria-hidden="true"><path fill="#e3342f" d="M12 0C5.4 0 0 5.4 0 12c0 8.5 12 22 12 22s12-13.5 12-22C24 5.4 18.6 0 12 0Z"/><circle cx="12" cy="12" r="4.5" fill="#fff"/></svg>`;
 
+const TILE_TIMEOUT_MS = 5000;
+
 const TEXTS = {
   "CooperativeGesturesHandler.WindowsHelpText": "Usá Ctrl + rueda para acercar el mapa",
   "CooperativeGesturesHandler.MacHelpText": "Usá ⌘ + rueda para acercar el mapa",
@@ -35,6 +37,12 @@ export function ShopMapTiles({ view }: { view: ReturnType<typeof mapView> }) {
   useEffect(() => {
     let remove: (() => void) | undefined;
     let cancelled = false;
+    let giveUp: number | undefined;
+    const dispose = () => {
+      window.clearTimeout(giveUp);
+      remove?.();
+      remove = undefined;
+    };
     // La librería pesa: se descarga recién cuando el mapa va a verse.
     import("maplibre-gl")
       .then(({ default: maplibre }) => {
@@ -58,12 +66,26 @@ export function ShopMapTiles({ view }: { view: ReturnType<typeof mapView> }) {
           .setLngLat([SHOP.location.lng, SHOP.location.lat])
           .addTo(map);
         remove = () => map.remove();
+        // Los fallos de red no rechazan nada: MapLibre los avisa con "error". Si pasa un
+        // rato sin que llegue ni una tesela, se cambia el mapa por el enlace.
+        let drawn = false;
+        map.on("data", (event) => {
+          if (event.dataType === "source" && "tile" in event && event.tile) drawn = true;
+        });
+        map.on("error", () => {
+          if (drawn || giveUp) return;
+          giveUp = window.setTimeout(() => {
+            if (drawn) return;
+            dispose();
+            setFailed(true);
+          }, TILE_TIMEOUT_MS);
+        });
       })
       // Sin WebGL o sin red: queda el enlace a Google Maps.
       .catch(() => setFailed(true));
     return () => {
       cancelled = true;
-      remove?.();
+      dispose();
     };
   }, []);
 

@@ -70,3 +70,17 @@ export function plateMask(input: string): { cells: MaskCell[]; caret: number | n
   if (cells[caret]?.char === " ") caret += 1;
   return { cells, caret: normalizePlate(input).length < 7 && caret < length ? caret : null };
 }
+
+/**
+ * Dónde dejar el cursor después de reformatear: detrás de la misma cantidad de letras y
+ * números que tenía a la izquierda (los espacios pueden haberse movido).
+ */
+export function caretAfterFormat(raw: string, caret: number, formatted: string): number {
+  let pending = raw.slice(0, caret).replaceAll(" ", "").length;
+  let position = 0;
+  while (position < formatted.length && pending > 0) {
+    if (formatted[position] !== " ") pending -= 1;
+    position += 1;
+  }
+  return position;
+}

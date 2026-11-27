@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { createMoto, updateMoto } from "@/app/admin/_actions/motos";
 import { BrandIcon } from "@/components/brand/brand-icon";
 import { Field, FormMessage, Input, Select } from "@/components/ui/field";
@@ -9,6 +9,7 @@ import type { Motorcycle } from "@/db/schema";
 import { BRANDS } from "@/lib/brands";
 import { emptyState } from "@/lib/form-state";
 import { formatPlate } from "@/lib/plate";
+import { reformatInput } from "@/lib/reformat-input";
 import { ClientFields } from "./client-fields";
 
 export function MotoForm({
@@ -28,7 +29,13 @@ export function MotoForm({
   );
   const [brand, setBrand] = useState<string>(moto?.brand ?? "");
   const [clientId, setClientId] = useState(moto?.clientId ?? defaultClientId);
-  const [plate, setPlate] = useState(() => formatPlate(moto?.plate ?? ""));
+  const brandRef = useRef<HTMLSelectElement>(null);
+  const ownerRef = useRef<HTMLSelectElement>(null);
+  // Lo elegido antes de que cargara la página está en el campo pero no en el estado.
+  useEffect(() => {
+    if (brandRef.current) setBrand(brandRef.current.value);
+    if (ownerRef.current) setClientId(Number(ownerRef.current.value));
+  }, []);
 
   const value = (key: "model" | "year" | "color" | "nextServiceDate") =>
     state.values?.[key] ?? moto?.[key] ?? "";
@@ -48,14 +55,21 @@ export function MotoForm({
             placeholder="A12 3BCD"
             maxLength={9}
             className="uppercase tracking-[0.12em]"
-            value={plate}
+            // Sin "value": así no se pierde lo escrito antes de que cargue la página.
+            defaultValue={formatPlate(state.values?.plate ?? moto?.plate ?? "")}
             // Solo letras y números, en mayúsculas y separados como en la chapa.
-            onChange={(e) => setPlate(formatPlate(e.target.value))}
+            onChange={(e) => reformatInput(e.target, formatPlate)}
           />
         </Field>
         <div className="flex items-end gap-3">
           <Field label="Marca" error={state.fields?.brand} className="flex-1">
-            <Select name="brand" required value={brand} onChange={(e) => setBrand(e.target.value)}>
+            <Select
+              ref={brandRef}
+              name="brand"
+              required
+              value={brand}
+              onChange={(e) => setBrand(e.target.value)}
+            >
               <option value="" disabled>
                 Elegir…
               </option>
@@ -92,6 +106,7 @@ export function MotoForm({
         <legend className="label-caps mb-3 text-accent-text">Cliente</legend>
         <Field label="Dueño">
           <Select
+            ref={ownerRef}
             name="clientId"
             value={clientId}
             onChange={(e) => setClientId(Number(e.target.value))}

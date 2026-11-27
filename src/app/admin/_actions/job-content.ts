@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { after } from "next/server";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
@@ -8,7 +8,7 @@ import type { FormState } from "@/lib/form-state";
 import { recomputeNextService } from "@/lib/jobs";
 import { deleteObject, savePhoto } from "@/lib/storage";
 import { noteSchema, parseForm } from "@/lib/validation";
-import { findJob, findTemplates, touch, withTemplates } from "./shared";
+import { findJob, findTemplates, setBikeCover, touch, withTemplates } from "./shared";
 
 const { jobs, jobNotes, jobPhotos } = schema;
 const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
@@ -74,17 +74,13 @@ export async function uploadPhoto(jobId: number, formData: FormData): Promise<Fo
 export async function setCoverPhoto(jobId: number, photoId: number): Promise<void> {
   await requireAdmin();
   const job = await findJob(jobId);
-  const ofSameBike = db()
-    .select({ id: jobs.id })
-    .from(jobs)
-    .where(eq(jobs.motorcycleId, job.motorcycleId));
-  await db().transaction(async (tx) => {
-    await tx.update(jobPhotos).set({ isCover: false }).where(inArray(jobPhotos.jobId, ofSameBike));
-    await tx
-      .update(jobPhotos)
-      .set({ isCover: true })
-      .where(and(eq(jobPhotos.id, photoId), eq(jobPhotos.jobId, jobId)));
-  });
+  // Solo una foto de este trabajo: un id ajeno o ya borrado no toca la portada actual.
+  const [photo] = await db()
+    .select({ id: jobPhotos.id })
+    .from(jobPhotos)
+    .where(and(eq(jobPhotos.id, photoId), eq(jobPhotos.jobId, jobId)));
+  if (!photo) return;
+  await setBikeCover(job, photo.id);
   await touch(jobId);
 }
 

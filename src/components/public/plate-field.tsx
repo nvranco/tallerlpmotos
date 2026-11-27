@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { type ComponentProps, useId } from "react";
+import { type ComponentProps, useEffect, useId, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { formatPlate, plateMask } from "@/lib/plate";
 import { plateBandClass, stepFieldClass } from "./step-field";
@@ -19,6 +19,12 @@ export function PlateField({ value, onValueChange, ...props }: Props) {
   const { cells, caret } = plateMask(value);
   const caretId = useId();
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLInputElement>(null);
+  const report = useRef(onValueChange);
+  // Lo escrito antes de que cargara la página está en el campo pero la máscara no lo ve.
+  useEffect(() => {
+    if (ref.current?.value) report.current(ref.current.value);
+  }, []);
 
   return (
     <div className={cn(stepFieldClass, plateBandClass, "group relative")}>
@@ -47,6 +53,7 @@ export function PlateField({ value, onValueChange, ...props }: Props) {
       </span>
       <input
         {...props}
+        ref={ref}
         type="text"
         value={formatPlate(value)}
         onChange={(e) => onValueChange(e.target.value)}

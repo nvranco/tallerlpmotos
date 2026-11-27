@@ -105,7 +105,7 @@ export const jobPhotos = pgTable(
     thumbKey: text("thumb_key").notNull(),
     width: integer("width").notNull(),
     height: integer("height").notNull(),
-    /** La foto que representa a la moto (como mucho una por moto). */
+    /** La foto que representa a la moto (una; otra queda en espera si el trabajo está abierto). */
     isCover: boolean("is_cover").notNull().default(false),
     createdAt: createdAt(),
   },

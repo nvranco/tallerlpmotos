@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -13,7 +13,7 @@ import { recomputeNextService } from "@/lib/jobs";
 import { STATUS_LABEL } from "@/lib/labels";
 import { deleteObject } from "@/lib/storage";
 import { jobSchema, parseForm } from "@/lib/validation";
-import { findJob, findTemplates, withTemplates } from "./shared";
+import { findJob, findTemplates, setBikeCover, withTemplates } from "./shared";
 
 const { jobs, jobPhotos } = schema;
 
@@ -79,6 +79,14 @@ export async function setStatus(id: number, status: JobStatus): Promise<void> {
       updatedAt: new Date(),
     })
     .where(eq(jobs.id, id));
+  if (job.status === "en_taller" && !open) {
+    // La portada elegida mientras estaba abierto pasa a ser la que ve el cliente.
+    const [cover] = await db()
+      .select({ id: jobPhotos.id })
+      .from(jobPhotos)
+      .where(and(eq(jobPhotos.jobId, id), eq(jobPhotos.isCover, true)));
+    if (cover) await setBikeCover({ motorcycleId: job.motorcycleId, status }, cover.id);
+  }
   await recomputeNextService(job.motorcycleId, open && job.isService);
   revalidatePath("/admin", "layout");
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addDays, addMonths, isIsoDate, todayIso } from "@/lib/dates";
 import { mapView, project } from "@/lib/map";
 import {
+  caretAfterFormat,
   formatPlate,
   formatSearchQuery,
   isValidPlate,
@@ -29,6 +30,13 @@ describe("patentes", () => {
     expect(formatPlate("a1")).toBe("A1");
     expect(formatPlate("a-12.3")).toBe("A12 3");
     expect(formatPlate("a12 3bcd!")).toBe("A12 3BCD");
+  });
+  it("deja el cursor donde estaba al reformatear", () => {
+    // Se borró el "1" de "A12 3BCD": el cursor queda después de la "A".
+    expect(caretAfterFormat("A2 3BCD", 1, "A23 BCD")).toBe(1);
+    // Al reponerlo queda después del "1", y el espacio no cuenta.
+    expect(caretAfterFormat("A123 BCD", 2, "A12 3BCD")).toBe(2);
+    expect(caretAfterFormat("a123b", 5, "A12 3B")).toBe(6);
   });
   it("en el buscador solo transforma lo que parece patente", () => {
     expect(formatSearchQuery("a123b")).toBe("A12 3B");
