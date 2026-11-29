@@ -84,6 +84,13 @@ async function History({ moto }: { moto: Motorcycle }) {
     <div className="flex flex-1 flex-col gap-6">
       <MotoHeader moto={moto} />
       {cover && <BikePhoto photo={cover} name={`${brandName(moto.brand)} ${moto.model}`} />}
+      {(jobs.length > 0 || intake.length > 0) && (
+        // Enlace común: la respuesta es un archivo, no una pantalla.
+        <a href={`/api/historial/${moto.plate}`} download className={buttonClass({ size: "lg" })}>
+          <Download aria-hidden />
+          <span className="cap-center">Descargar PDF</span>
+        </a>
+      )}
       <section aria-label="Historial de trabajos" className="pt-2">
         {jobs.length > 0 || intake.length > 0 ? (
           <Timeline jobs={jobs} intake={intake} />
@@ -93,13 +100,6 @@ async function History({ moto }: { moto: Motorcycle }) {
           </p>
         )}
       </section>
-      {(jobs.length > 0 || intake.length > 0) && (
-        // Enlace común: la respuesta es un archivo, no una pantalla.
-        <a href={`/api/historial/${moto.plate}`} download className={buttonClass({ size: "lg" })}>
-          <Download aria-hidden />
-          <span className="cap-center">Descargar PDF</span>
-        </a>
-      )}
     </div>
   );
 }

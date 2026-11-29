@@ -8,6 +8,10 @@ test("el dueño baja su historial en PDF y nadie más", async ({ page, request }
   await verify(page, "A001DMO", "martina@example.com");
   const button = page.getByRole("link", { name: "Descargar PDF" });
   await expect(button).toBeVisible();
+  // Va entre la foto de la moto y el historial.
+  const top = async (box: Promise<{ y: number } | null>) => (await box)?.y ?? 0;
+  const history = page.getByRole("region", { name: "Historial de trabajos" });
+  expect(await top(button.boundingBox())).toBeLessThan(await top(history.boundingBox()));
   await shot(page, "25-descargar");
 
   const download = page.waitForEvent("download");
