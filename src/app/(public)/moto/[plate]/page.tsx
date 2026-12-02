@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { BikePhoto } from "@/components/public/bike-photo";
 import { Footer } from "@/components/public/footer";
 import { PublicHeader } from "@/components/public/header";
-import { MotoHeader, PlateNotFound } from "@/components/public/moto-parts";
+import { MotoHeader, PlateInvalid, PlateNotFound } from "@/components/public/moto-parts";
 import { StepScreen } from "@/components/public/step-screen";
 import { Timeline } from "@/components/public/timeline";
 import { VerifyForm } from "@/components/public/verify-form";
@@ -20,21 +20,46 @@ import { formatPlate, isValidPlate, normalizePlate } from "@/lib/plate";
 type Props = { params: Promise<{ plate: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const plate = formatPlate(decodeURIComponent((await params).plate));
-  return { title: `Historial ${plate}`, robots: { index: false, follow: false } };
+  const raw = safeDecode((await params).plate);
+  const title = isValidPlate(raw) ? `Historial ${formatPlate(raw)}` : "Historial";
+  return { title, robots: { index: false, follow: false } };
+}
+
+/** Un `%` suelto en la URL no tiene que romper la página. */
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }
 
 export default async function MotoPage({ params }: Props) {
-  const raw = decodeURIComponent((await params).plate);
+  const raw = safeDecode((await params).plate);
   const plate = normalizePlate(raw);
-  if (raw !== plate) redirect(plate ? `/moto/${plate}` : "/historial");
+  // Solo se limpia lo que una patente puede traer (espacios, guiones, minúsculas). Si hay otra
+  // cosa, o no tiene forma de patente, se avisa en vez de buscar algo que el usuario no escribió.
+  const looksLikePlate =
+    /^[A-Za-z0-9 .-]+$/.test(raw) &&
+    raw.replace(/[ .-]/g, "").length === plate.length &&
+    isValidPlate(plate);
+  if (!looksLikePlate) {
+    return (
+      <>
+        <PublicHeader />
+        <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6">
+          <PlateInvalid />
+        </main>
+        <Footer />
+      </>
+    );
+  }
+  if (raw !== plate) redirect(`/moto/${plate}`);
 
-  const moto = isValidPlate(plate)
-    ? await db().query.motorcycles.findFirst({
-        where: eq(schema.motorcycles.plate, plate),
-        with: { client: true },
-      })
-    : undefined;
+  const moto = await db().query.motorcycles.findFirst({
+    where: eq(schema.motorcycles.plate, plate),
+    with: { client: true },
+  });
 
   const admin = moto ? await isViewer() : false;
   const owner = moto ? await hasOwnerAccess(moto.id, moto.client.email) : false;

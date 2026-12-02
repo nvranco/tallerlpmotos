@@ -56,6 +56,18 @@ test("limita los intentos de verificación", async ({ page }) => {
   }
 });
 
+test("lo que no tiene forma de patente se avisa y no se busca", async ({ page }) => {
+  for (const url of ["/moto/%3Cb%3Ehola%3C%2Fb%3E", "/moto/hola", "/moto/A123BCDXYZ"]) {
+    await page.goto(url);
+    await expect(page.getByText("Eso no parece una patente")).toBeVisible();
+    await expect(page).toHaveURL(url);
+  }
+  // Con espacios y minúsculas sigue siendo una patente: se ordena y se busca.
+  await page.goto("/moto/zzz%20999");
+  await expect(page).toHaveURL(/\/moto\/ZZZ999$/);
+  await expect(page.getByText("No encontramos esa patente")).toBeVisible();
+});
+
 test("patente inexistente, privacidad y accesos cerrados", async ({ page, request }) => {
   await page.goto("/moto/ZZZ999");
   await expect(page.getByText("No encontramos esa patente")).toBeVisible();
