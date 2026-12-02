@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/ui/confirm";
 import { db, schema } from "@/db";
-import { requireAdmin } from "@/lib/auth";
+import { requireViewer } from "@/lib/auth";
 import { toId } from "@/lib/params";
 import { formatPlate } from "@/lib/plate";
 import { listClients } from "@/lib/queries";
@@ -15,7 +15,7 @@ import { listClients } from "@/lib/queries";
 export const metadata: Metadata = { title: "Editar moto" };
 
 export default async function EditMoto({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requireViewer();
   const id = toId((await params).id);
   const [moto] = await db().select().from(schema.motorcycles).where(eq(schema.motorcycles.id, id));
   if (!moto) notFound();

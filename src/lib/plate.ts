@@ -11,6 +11,9 @@ const PLATE_PATTERNS = [
   /^[A-Z]{2}\d{3}[A-Z]{2}$/,
 ] as const;
 
+/** Patentes fuera de formato que se cargan a propósito: SLA TVTN es la moto de la demo de Turno Noche. */
+const SPECIAL_PLATES = new Set(["SLATVTN"]);
+
 export function normalizePlate(input: string): string {
   return input
     .toUpperCase()
@@ -20,7 +23,7 @@ export function normalizePlate(input: string): string {
 
 export function isValidPlate(input: string): boolean {
   const plate = normalizePlate(input);
-  return PLATE_PATTERNS.some((pattern) => pattern.test(plate));
+  return SPECIAL_PLATES.has(plate) || PLATE_PATTERNS.some((pattern) => pattern.test(plate));
 }
 
 /**

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JobsView } from "@/components/admin/jobs-view";
-import { requireAdmin } from "@/lib/auth";
+import { requireViewer } from "@/lib/auth";
 import { brandName } from "@/lib/brands";
 import { formatDate } from "@/lib/dates";
 import { jobDate, listJobs, listMotos } from "@/lib/queries";
@@ -8,7 +8,7 @@ import { jobDate, listJobs, listMotos } from "@/lib/queries";
 export const metadata: Metadata = { title: "Trabajos" };
 
 export default async function JobsTab() {
-  await requireAdmin();
+  await requireViewer();
   const [jobs, motos] = await Promise.all([listJobs(), listMotos()]);
   const byId = new Map(motos.map((m) => [m.id, m]));
 

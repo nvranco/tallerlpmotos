@@ -23,6 +23,12 @@ describe("patentes", () => {
     expect(isValidPlate("ABCDEFG")).toBe(false);
     expect(isValidPlate("12")).toBe(false);
   });
+  it("acepta la patente especial de la demo de Turno Noche", () => {
+    expect(isValidPlate("sla tvtn")).toBe(true);
+    expect(normalizePlate("SLA TVTN")).toBe("SLATVTN");
+    expect(formatPlate("slatvtn")).toBe("SLA TVTN");
+    expect(isValidPlate("SLA TVTM")).toBe(false);
+  });
   it("las separa para leerlas", () => {
     expect(formatPlate("a123bcd")).toBe("A12 3BCD");
     expect(formatPlate("123abc")).toBe("123 ABC");

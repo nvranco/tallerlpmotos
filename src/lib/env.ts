@@ -25,6 +25,10 @@ export const env = {
     const fallback = process.env.NODE_ENV === "production" ? "" : DEV_ADMIN_PASSWORD;
     return process.env.ADMIN_PASSWORD?.trim() || fallback || null;
   },
+  /** Con DEMO_ACCESS=1, /demo abre el panel en solo lectura. Sin la variable, ese link no existe. */
+  get demoAccess() {
+    return process.env.DEMO_ACCESS === "1";
+  },
   get sessionSecret() {
     return required("SESSION_SECRET", "dev-session-secret-solo-para-local-0123456789");
   },

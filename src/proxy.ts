@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { ADMIN_COOKIE, isValidAdminSession } from "@/lib/session";
+import { ADMIN_COOKIE, DEMO_COOKIE, isValidAdminSession, isValidDemoSession } from "@/lib/session";
 
-/** Chequeo temprano del panel. Cada página y acción vuelve a validar con requireAdmin(). */
+/** Chequeo temprano del panel. Cada página y acción vuelve a validar con requireViewer() o requireAdmin(). */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/admin/ingresar") {
@@ -13,11 +13,17 @@ export async function proxy(request: NextRequest) {
   const secret =
     process.env.SESSION_SECRET || (dev ? "dev-session-secret-solo-para-local-0123456789" : "");
 
-  const valid =
+  const admin =
     Boolean(password && secret) &&
     (await isValidAdminSession(request.cookies.get(ADMIN_COOKIE)?.value, password, secret));
+  // La demo solo mira: las acciones que cambian datos la frenan con requireAdmin().
+  const demo =
+    !admin &&
+    process.env.DEMO_ACCESS === "1" &&
+    Boolean(secret) &&
+    (await isValidDemoSession(request.cookies.get(DEMO_COOKIE)?.value, secret));
 
-  if (valid) return NextResponse.next();
+  if (admin || demo) return NextResponse.next();
   return NextResponse.redirect(new URL("/admin/ingresar", request.url));
 }
 

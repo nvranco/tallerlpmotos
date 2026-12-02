@@ -13,7 +13,7 @@ const links = [
 
 const row = "flex min-h-13 w-full items-center gap-4 rounded-md px-3 hover:bg-white/10";
 
-export function AdminMenu() {
+export function AdminMenu({ demo = false }: { demo?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <Sheet
@@ -43,7 +43,7 @@ export function AdminMenu() {
           <form action={signOut}>
             <button type="submit" className={`${row} text-accent-text`}>
               <LogOut className="size-5" aria-hidden />
-              Cerrar sesión
+              {demo ? "Salir de la demo" : "Cerrar sesión"}
             </button>
           </form>
         </li>

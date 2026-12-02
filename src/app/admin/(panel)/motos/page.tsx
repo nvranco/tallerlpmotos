@@ -2,7 +2,7 @@ import { count } from "drizzle-orm";
 import type { Metadata } from "next";
 import { MotoGrid } from "@/components/admin/moto-grid";
 import { db, schema } from "@/db";
-import { requireAdmin } from "@/lib/auth";
+import { requireViewer } from "@/lib/auth";
 import { brandName } from "@/lib/brands";
 import { formatDate } from "@/lib/dates";
 import { listMotos } from "@/lib/queries";
@@ -10,7 +10,7 @@ import { listMotos } from "@/lib/queries";
 export const metadata: Metadata = { title: "Motos" };
 
 export default async function MotosTab() {
-  await requireAdmin();
+  await requireViewer();
   const [motos, counts] = await Promise.all([
     listMotos(),
     db()

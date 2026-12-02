@@ -12,7 +12,7 @@ import { VerifyForm } from "@/components/public/verify-form";
 import { buttonClass } from "@/components/ui/button";
 import { db, schema } from "@/db";
 import type { Client, Motorcycle } from "@/db/schema";
-import { hasOwnerAccess, isAdmin } from "@/lib/auth";
+import { hasOwnerAccess, isViewer } from "@/lib/auth";
 import { brandName } from "@/lib/brands";
 import { pickCover } from "@/lib/photos";
 import { formatPlate, isValidPlate, normalizePlate } from "@/lib/plate";
@@ -36,7 +36,7 @@ export default async function MotoPage({ params }: Props) {
       })
     : undefined;
 
-  const admin = moto ? await isAdmin() : false;
+  const admin = moto ? await isViewer() : false;
   const owner = moto ? await hasOwnerAccess(moto.id, moto.client.email) : false;
 
   return (

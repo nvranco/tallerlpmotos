@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { MotoForm } from "@/components/admin/moto-form";
 import { PageHeader } from "@/components/admin/page-header";
-import { requireAdmin } from "@/lib/auth";
+import { requireViewer } from "@/lib/auth";
 import { listClients } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Nueva moto" };
@@ -11,7 +11,7 @@ export default async function NewMoto({
 }: {
   searchParams: Promise<{ cliente?: string; trabajo?: string }>;
 }) {
-  await requireAdmin();
+  await requireViewer();
   const { cliente, trabajo } = await searchParams;
   // Alta desde "Nuevo trabajo": al guardar se sigue con el trabajo.
   const thenJob = trabajo === "1";

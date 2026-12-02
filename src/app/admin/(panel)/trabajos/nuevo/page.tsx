@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BikePicker } from "@/components/admin/bike-picker";
 import { NewJobForm } from "@/components/admin/new-job-form";
 import { PageHeader } from "@/components/admin/page-header";
-import { requireAdmin } from "@/lib/auth";
+import { requireViewer } from "@/lib/auth";
 import { brandName } from "@/lib/brands";
 import { todayIso } from "@/lib/dates";
 import { formatPlate } from "@/lib/plate";
@@ -15,7 +15,7 @@ export default async function NewJob({
 }: {
   searchParams: Promise<{ moto?: string }>;
 }) {
-  await requireAdmin();
+  await requireViewer();
   const motoId = Number((await searchParams).moto);
   const motos = await listMotos();
   const moto = motos.find((m) => m.id === motoId);

@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   emailFingerprint,
   isValidAdminSession,
+  isValidDemoSession,
   readOwnerSession,
   safeEqual,
   signAdminSession,
+  signDemoSession,
   signOwnerSession,
 } from "@/lib/session";
 import { withTemplates } from "@/lib/templates";
@@ -24,6 +26,15 @@ describe("sesiones", () => {
     expect(await isValidAdminSession(cookie, "token-a", secret)).toBe(false);
     expect((await readOwnerSession(cookie, secret))["1"]).toBe(emailFingerprint("a@x.com"));
     expect(await readOwnerSession(`${cookie}x`, secret)).toEqual({});
+  });
+  it("la de demo no es del equipo, ni al revés, y se invalida con el secreto", async () => {
+    const demo = await signDemoSession(secret);
+    expect(await isValidDemoSession(demo, secret)).toBe(true);
+    expect(await isValidDemoSession(demo, `${secret}x`)).toBe(false);
+    expect(await isValidDemoSession(undefined, secret)).toBe(false);
+    expect(await isValidAdminSession(demo, "token-a", secret)).toBe(false);
+    const admin = await signAdminSession("token-a", secret);
+    expect(await isValidDemoSession(admin, secret)).toBe(false);
   });
   it("compara textos", () => {
     expect(safeEqual("abc", "abc")).toBe(true);

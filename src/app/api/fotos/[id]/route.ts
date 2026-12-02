@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db, schema } from "@/db";
-import { hasOwnerAccess, isAdmin } from "@/lib/auth";
+import { hasOwnerAccess, isViewer } from "@/lib/auth";
 import { readPhoto } from "@/lib/storage";
 
 const notFound = () => new NextResponse("No encontrado", { status: 404 });
@@ -20,7 +20,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ id: string 
   });
   if (!photo) return notFound();
 
-  if (!(await isAdmin())) {
+  if (!(await isViewer())) {
     // De un trabajo o de ingreso: en los dos casos manda el dueño de la moto.
     const moto = photo.job?.motorcycle ?? photo.motorcycle;
     if (!moto || photo.job?.status === "en_taller") return notFound();

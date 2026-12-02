@@ -4,8 +4,10 @@ import { jwtVerify, SignJWT } from "jose";
 
 export const ADMIN_COOKIE = "lp_admin";
 export const OWNER_COOKIE = "lp_owner";
+export const DEMO_COOKIE = "lp_demo";
 export const ADMIN_MAX_AGE = 60 * 60 * 24 * 90;
 export const OWNER_MAX_AGE = 60 * 60 * 24 * 30;
+export const DEMO_MAX_AGE = 60 * 60 * 12;
 
 const key = (secret: string) => new TextEncoder().encode(secret);
 
@@ -52,6 +54,19 @@ export async function isValidAdminSession(
   if (!cookie) return false;
   const payload = await verify(cookie, secret);
   return payload?.role === "admin" && payload.fp === adminFingerprint(password, secret);
+}
+
+/** Acceso de solo lectura al panel, para mostrar el sistema sin darle la contraseña a nadie. */
+export function signDemoSession(secret: string) {
+  return sign({ role: "demo" }, secret, DEMO_MAX_AGE);
+}
+
+export async function isValidDemoSession(
+  cookie: string | undefined,
+  secret: string,
+): Promise<boolean> {
+  if (!cookie) return false;
+  return (await verify(cookie, secret))?.role === "demo";
 }
 
 /** motoId → huella del mail con el que se verificó. Si el taller cambia el mail, caduca. */

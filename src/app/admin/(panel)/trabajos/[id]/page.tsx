@@ -9,7 +9,7 @@ import { StatusControl } from "@/components/admin/status-control";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/ui/confirm";
 import { db, schema } from "@/db";
-import { requireAdmin } from "@/lib/auth";
+import { requireViewer } from "@/lib/auth";
 import { brandName } from "@/lib/brands";
 import { toId } from "@/lib/params";
 import { formatPlate } from "@/lib/plate";
@@ -18,7 +18,7 @@ import { listTemplates } from "@/lib/queries";
 export const metadata: Metadata = { title: "Trabajo" };
 
 export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requireViewer();
   const id = toId((await params).id);
   const job = await db().query.jobs.findFirst({
     where: eq(schema.jobs.id, id),

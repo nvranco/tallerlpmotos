@@ -9,7 +9,7 @@ import { PageHeader, Section } from "@/components/admin/page-header";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { db, schema } from "@/db";
-import { requireAdmin } from "@/lib/auth";
+import { requireViewer } from "@/lib/auth";
 import { brandName } from "@/lib/brands";
 import { toId } from "@/lib/params";
 import { formatPlate } from "@/lib/plate";
@@ -19,7 +19,7 @@ import { whatsappUrl } from "@/lib/whatsapp";
 export const metadata: Metadata = { title: "Cliente" };
 
 export default async function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requireViewer();
   const id = toId((await params).id);
   const [client] = await db().select().from(schema.clients).where(eq(schema.clients.id, id));
   if (!client) notFound();

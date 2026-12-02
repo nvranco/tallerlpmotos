@@ -1,7 +1,7 @@
 import { and, desc, eq, ne } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db, schema } from "@/db";
-import { hasOwnerAccess, isAdmin } from "@/lib/auth";
+import { hasOwnerAccess, isViewer } from "@/lib/auth";
 import { normalizePlate } from "@/lib/plate";
 import { renderHistory } from "@/pdf/render-history";
 
@@ -15,7 +15,7 @@ export async function GET(_request: Request, ctx: { params: Promise<{ plate: str
     with: { client: true, intakePhotos: true },
   });
   if (!moto) return notFound();
-  if (!(await isAdmin()) && !(await hasOwnerAccess(moto.id, moto.client.email))) return notFound();
+  if (!(await isViewer()) && !(await hasOwnerAccess(moto.id, moto.client.email))) return notFound();
 
   const jobs = await db().query.jobs.findMany({
     where: and(eq(schema.jobs.motorcycleId, moto.id), ne(schema.jobs.status, "en_taller")),

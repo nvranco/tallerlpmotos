@@ -1,5 +1,5 @@
 import { type ClientRow, ClientsView } from "@/components/admin/clients-view";
-import { requireAdmin } from "@/lib/auth";
+import { requireViewer } from "@/lib/auth";
 import { brandName } from "@/lib/brands";
 import { addDays, daysBetween, formatDate, todayIso } from "@/lib/dates";
 import { formatPlate } from "@/lib/plate";
@@ -16,7 +16,7 @@ function status(days: number, date: string): ClientRow["status"] {
 }
 
 export default async function ClientsTab() {
-  await requireAdmin();
+  await requireViewer();
   const [motos, clients] = await Promise.all([listMotos(), listClients()]);
   const today = todayIso();
   const horizon = addDays(today, 30);

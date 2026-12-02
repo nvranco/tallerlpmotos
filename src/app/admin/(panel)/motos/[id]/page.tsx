@@ -11,7 +11,7 @@ import { Gallery } from "@/components/gallery";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { db, schema } from "@/db";
-import { requireAdmin } from "@/lib/auth";
+import { requireViewer } from "@/lib/auth";
 import { brandName } from "@/lib/brands";
 import { formatDate } from "@/lib/dates";
 import { toId } from "@/lib/params";
@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: "Moto" };
 const link = `${buttonClass({ variant: "ghost" })} px-3`;
 
 export default async function MotoDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requireViewer();
   const id = toId((await params).id);
   const moto = await db().query.motorcycles.findFirst({
     where: eq(schema.motorcycles.id, id),

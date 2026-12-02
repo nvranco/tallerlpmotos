@@ -6,13 +6,13 @@ import { TemplateForm } from "@/components/admin/template-form";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/ui/confirm";
 import { Sheet } from "@/components/ui/sheet";
-import { requireAdmin } from "@/lib/auth";
+import { requireViewer } from "@/lib/auth";
 import { listTemplates } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Plantillas" };
 
 export default async function Templates() {
-  await requireAdmin();
+  await requireViewer();
   const templates = await listTemplates();
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8">

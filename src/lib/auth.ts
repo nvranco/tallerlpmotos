@@ -5,12 +5,16 @@ import { env } from "./env";
 import {
   ADMIN_COOKIE,
   ADMIN_MAX_AGE,
+  DEMO_COOKIE,
+  DEMO_MAX_AGE,
   emailFingerprint,
   isValidAdminSession,
+  isValidDemoSession,
   OWNER_COOKIE,
   OWNER_MAX_AGE,
   readOwnerSession,
   signAdminSession,
+  signDemoSession,
   signOwnerSession,
 } from "./session";
 
@@ -29,9 +33,30 @@ export async function isAdmin(): Promise<boolean> {
   return isValidAdminSession(store.get(ADMIN_COOKIE)?.value, password, env.sessionSecret);
 }
 
-/** Se llama en cada página y Server Action del panel: proxy.ts solo no alcanza. */
+/** Sesión de demo: solo mira. Si se quita DEMO_ACCESS, todas las sesiones de demo caducan. */
+export async function isDemo(): Promise<boolean> {
+  if (!env.demoAccess) return false;
+  const store = await cookies();
+  return isValidDemoSession(store.get(DEMO_COOKIE)?.value, env.sessionSecret);
+}
+
+/** Quien puede mirar el panel y sus fotos: el equipo, o la demo de solo lectura. */
+export async function isViewer(): Promise<boolean> {
+  return (await isAdmin()) || (await isDemo());
+}
+
+/** Para las páginas del panel: mirar alcanza. */
+export async function requireViewer(): Promise<void> {
+  if (!(await isViewer())) redirect("/admin/ingresar");
+}
+
+/**
+ * Para toda Server Action que cambia algo: solo el equipo. La demo cae en una pantalla que
+ * avisa que es de solo lectura, así que una acción nueva que olvide esta línea falla cerrada.
+ */
 export async function requireAdmin(): Promise<void> {
-  if (!(await isAdmin())) redirect("/admin/ingresar");
+  if (await isAdmin()) return;
+  redirect((await isDemo()) ? "/admin/solo-lectura" : "/admin/ingresar");
 }
 
 export async function startAdminSession(password: string) {
@@ -39,8 +64,15 @@ export async function startAdminSession(password: string) {
   (await cookies()).set(ADMIN_COOKIE, token, cookieOptions(ADMIN_MAX_AGE));
 }
 
+export async function startDemoSession() {
+  const token = await signDemoSession(env.sessionSecret);
+  (await cookies()).set(DEMO_COOKIE, token, cookieOptions(DEMO_MAX_AGE));
+}
+
 export async function endAdminSession() {
-  (await cookies()).delete(ADMIN_COOKIE);
+  const store = await cookies();
+  store.delete(ADMIN_COOKIE);
+  store.delete(DEMO_COOKIE);
 }
 
 export async function hasOwnerAccess(motoId: number, email: string | null): Promise<boolean> {
