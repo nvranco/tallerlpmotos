@@ -147,7 +147,7 @@
   background:
     radial-gradient(60% 55% at 28% 0%, #ffffff 0%, transparent 70%),
     radial-gradient(60% 55% at 78% 0%, #ffffff 0%, transparent 70%),
-    linear-gradient(180deg, #c9cacd 0%, #bfc0c3 62%, #e4e4e6 62.5%, #d6d6d9 100%);
+    linear-gradient(180deg, #c9cacd 0%, #bfc0c3 55%, #d6d6d9 100%);
 }
 
 @utility pb-safe {
