@@ -1,13 +1,14 @@
 "use client";
 
-import { Bike, UsersRound, Wrench } from "lucide-react";
+import { UsersRound, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MotorcycleIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 const tabs = [
   { href: "/admin", label: "Clientes", icon: UsersRound, match: "/admin/clientes" },
-  { href: "/admin/motos", label: "Motos", icon: Bike, match: "/admin/motos" },
+  { href: "/admin/motos", label: "Motos", icon: MotorcycleIcon, match: "/admin/motos" },
   { href: "/admin/trabajos", label: "Trabajos", icon: Wrench, match: "/admin/trabajos" },
 ] as const;
 

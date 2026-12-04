@@ -1,7 +1,8 @@
-import { Bike, Clock, MapPin } from "lucide-react";
+import { Clock, MapPin } from "lucide-react";
 import Link from "next/link";
 import { BrandIcon } from "@/components/brand/brand-icon";
 import { Logo } from "@/components/brand/logo";
+import { MotorcycleIcon } from "@/components/icons";
 import { Footer } from "@/components/public/footer";
 import { ShopMap } from "@/components/public/shop-map";
 import { buttonClass } from "@/components/ui/button";
@@ -86,7 +87,7 @@ export default function Landing() {
               </div>
               <div className="grid gap-3 md:grid-cols-2">
                 <Link href="/historial" className={buttonClass({ size: "lg" })}>
-                  <Bike aria-hidden />
+                  <MotorcycleIcon />
                   <span className="cap-center">Mi moto</span>
                 </Link>
                 <WhatsAppButton href={whatsapp} />
